@@ -6,6 +6,7 @@ import { AppConfigModule } from './config/config.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { CryptoModule } from './crypto/crypto.module.js';
 import { AuditModule } from './audit/audit.module.js';
+import { AuthModule } from './auth/auth.module.js';
 import { CommonModule } from './common/common.module.js';
 import { REDACT_PATHS } from './common/logging/redaction.js';
 import { ConfigService } from '@nestjs/config';
@@ -53,6 +54,7 @@ function serializeResponse(response: ServerResponse): { statusCode: number } {
     PrismaModule,
     CryptoModule,
     AuditModule,
+    AuthModule,
     CommonModule,
     ...(process.env.OBSERVE_APP_KEY && process.env.OBSERVE_APP_SECRET
       ? [

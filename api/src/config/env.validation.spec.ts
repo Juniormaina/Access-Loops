@@ -13,6 +13,7 @@ const validEnv: NodeJS.ProcessEnv = {
   JWT_ISSUER: 'https://api.example.test',
   JWT_AUDIENCE: 'accessloop-api',
   JWT_ACCESS_KEY_BASE64: Buffer.alloc(32, 1).toString('base64'),
+  JWT_ACCESS_KEY_ID: 'test-current',
   JWT_REFRESH_KEY_BASE64: Buffer.alloc(32, 2).toString('base64'),
   JWT_ACCESS_TTL_SECONDS: '900',
   JWT_REFRESH_TTL_SECONDS: '2592000',
@@ -21,6 +22,9 @@ const validEnv: NodeJS.ProcessEnv = {
   CRYPTO_KEK_BASE64: Buffer.alloc(32).toString('base64'),
   THROTTLE_TTL_MS: '60000',
   THROTTLE_LIMIT: '60',
+  TERMS_POLICY_VERSION: 'terms-v1',
+  PRIVACY_POLICY_VERSION: 'privacy-v1',
+  PASSWORD_RESET_ENABLED: 'false',
 };
 
 describe('validateEnvironment', () => {

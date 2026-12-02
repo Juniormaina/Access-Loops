@@ -12,6 +12,9 @@ export interface AppConfig {
   readonly JWT_ISSUER: string;
   readonly JWT_AUDIENCE: string;
   readonly JWT_ACCESS_KEY_BASE64: string;
+  readonly JWT_ACCESS_KEY_ID: string;
+  readonly JWT_ACCESS_PREVIOUS_KEY_BASE64?: string;
+  readonly JWT_ACCESS_PREVIOUS_KEY_ID?: string;
   readonly JWT_REFRESH_KEY_BASE64: string;
   readonly JWT_ACCESS_TTL_SECONDS: number;
   readonly JWT_REFRESH_TTL_SECONDS: number;
@@ -21,6 +24,9 @@ export interface AppConfig {
   readonly THROTTLE_TTL_MS: number;
   readonly THROTTLE_LIMIT: number;
   readonly ALLOW_UNSAFE_DB_ROLE_FOR_TESTS: boolean;
+  readonly TERMS_POLICY_VERSION: string;
+  readonly PRIVACY_POLICY_VERSION: string;
+  readonly PASSWORD_RESET_ENABLED: boolean;
 }
 
 const levels = new Set(['fatal', 'error', 'warn', 'info', 'debug', 'trace']);
@@ -98,6 +104,15 @@ export function validateEnvironment(env: NodeJS.ProcessEnv): AppConfig {
     throw new Error('CRYPTO_KEK_BASE64 must encode exactly 32 bytes');
   }
   const accessKey = validateBase64Key(env, 'JWT_ACCESS_KEY_BASE64');
+  const previousAccessKey = env.JWT_ACCESS_PREVIOUS_KEY_BASE64
+    ? validateBase64Key(env, 'JWT_ACCESS_PREVIOUS_KEY_BASE64')
+    : undefined;
+  const previousAccessKeyId = env.JWT_ACCESS_PREVIOUS_KEY_ID?.trim();
+  if (Boolean(previousAccessKey) !== Boolean(previousAccessKeyId)) {
+    throw new Error(
+      'JWT_ACCESS_PREVIOUS_KEY_BASE64 and JWT_ACCESS_PREVIOUS_KEY_ID must be configured together',
+    );
+  }
   const refreshKey = validateBase64Key(env, 'JWT_REFRESH_KEY_BASE64');
   const proxyHops = integer(env, 'TRUST_PROXY_HOPS', 0, 32);
   if (env.ALLOW_UNSAFE_DB_ROLE_FOR_TESTS === 'true' && nodeEnv !== 'test') {
@@ -116,8 +131,15 @@ export function validateEnvironment(env: NodeJS.ProcessEnv): AppConfig {
     JWT_ISSUER: required(env, 'JWT_ISSUER'),
     JWT_AUDIENCE: required(env, 'JWT_AUDIENCE'),
     JWT_ACCESS_KEY_BASE64: accessKey,
+    JWT_ACCESS_KEY_ID: env.JWT_ACCESS_KEY_ID?.trim() || 'access-current',
+    ...(previousAccessKey
+      ? { JWT_ACCESS_PREVIOUS_KEY_BASE64: previousAccessKey }
+      : {}),
+    ...(previousAccessKeyId
+      ? { JWT_ACCESS_PREVIOUS_KEY_ID: previousAccessKeyId }
+      : {}),
     JWT_REFRESH_KEY_BASE64: refreshKey,
-    JWT_ACCESS_TTL_SECONDS: integer(env, 'JWT_ACCESS_TTL_SECONDS', 60, 3600),
+    JWT_ACCESS_TTL_SECONDS: integer(env, 'JWT_ACCESS_TTL_SECONDS', 60, 900),
     JWT_REFRESH_TTL_SECONDS: integer(
       env,
       'JWT_REFRESH_TTL_SECONDS',
@@ -131,6 +153,9 @@ export function validateEnvironment(env: NodeJS.ProcessEnv): AppConfig {
     THROTTLE_LIMIT: integer(env, 'THROTTLE_LIMIT', 1, 10_000),
     ALLOW_UNSAFE_DB_ROLE_FOR_TESTS:
       env.ALLOW_UNSAFE_DB_ROLE_FOR_TESTS === 'true',
+    TERMS_POLICY_VERSION: required(env, 'TERMS_POLICY_VERSION'),
+    PRIVACY_POLICY_VERSION: required(env, 'PRIVACY_POLICY_VERSION'),
+    PASSWORD_RESET_ENABLED: env.PASSWORD_RESET_ENABLED === 'true',
   };
   if (proxyHops > 0 && result.NODE_ENV === 'production') {
     // Numeric hops are deliberate; never enable Express trust-proxy with `true`.

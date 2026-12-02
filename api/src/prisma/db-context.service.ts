@@ -7,8 +7,14 @@ import { PrismaService } from './prisma.service.js';
 export interface DbContext {
   readonly userId?: string;
   readonly organisationId?: string;
-  readonly isPlatformAdmin?: boolean;
   readonly requestId?: string;
+}
+
+/** Database-verified principal fields accepted when propagating request RLS context. */
+export interface VerifiedPrincipalContext {
+  readonly userId: string;
+  readonly activeOrganisationId: string | null;
+  readonly platformRole: 'USER' | 'ADMIN';
 }
 
 /** Callback allowed to write the mandatory system audit event. */
@@ -36,6 +42,13 @@ export class DbContextService {
    */
   async run<T>(
     ctx: DbContext,
+    fn: (tx: Prisma.TransactionClient, afterCommit: AfterCommit) => Promise<T>,
+  ): Promise<T> {
+    return this.runInternal({ ...ctx, isPlatformAdmin: false }, fn);
+  }
+
+  private async runInternal<T>(
+    ctx: DbContext & { readonly isPlatformAdmin: boolean },
     fn: (tx: Prisma.TransactionClient, afterCommit: AfterCommit) => Promise<T>,
   ): Promise<T> {
     if (this.transactionScope.getStore())
@@ -80,6 +93,25 @@ export class DbContextService {
     );
   }
 
+  /** Runs work with roles loaded by JwtAuthGuard, including verified platform-admin RLS. */
+  runAsPrincipal<T>(
+    principal: VerifiedPrincipalContext,
+    fn: (tx: Prisma.TransactionClient) => Promise<T>,
+    requestId?: string,
+  ): Promise<T> {
+    return this.runInternal(
+      {
+        userId: principal.userId,
+        ...(principal.activeOrganisationId
+          ? { organisationId: principal.activeOrganisationId }
+          : {}),
+        isPlatformAdmin: principal.platformRole === 'ADMIN',
+        ...(requestId ? { requestId } : {}),
+      },
+      async (tx) => fn(tx),
+    );
+  }
+
   /** Bootstrap context for inserting a user whose id is already allocated. */
   runAsNewUser<T>(
     id: string,
@@ -105,7 +137,7 @@ export class DbContextService {
   ): Promise<T> {
     if (!reason.trim())
       throw new Error('A system operation reason is required');
-    return this.run({ isPlatformAdmin: true }, async (tx) => {
+    return this.runInternal({ isPlatformAdmin: true }, async (tx) => {
       const result = await fn(tx);
       await audit(tx, reason.trim());
       return result;

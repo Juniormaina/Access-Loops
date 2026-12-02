@@ -47,6 +47,7 @@ describeWithMigrations('PostgreSQL RLS context (real migrations)', () => {
     process.env['JWT_ACCESS_KEY_BASE64'] = Buffer.alloc(32, 1).toString(
       'base64',
     );
+    process.env['JWT_ACCESS_KEY_ID'] = 'e2e-current';
     process.env['JWT_REFRESH_KEY_BASE64'] = Buffer.alloc(32, 2).toString(
       'base64',
     );
@@ -57,6 +58,9 @@ describeWithMigrations('PostgreSQL RLS context (real migrations)', () => {
     process.env['CRYPTO_KEK_BASE64'] = Buffer.alloc(32).toString('base64');
     process.env['THROTTLE_TTL_MS'] = '60000';
     process.env['THROTTLE_LIMIT'] = '60';
+    process.env['TERMS_POLICY_VERSION'] = 'terms-e2e-v1';
+    process.env['PRIVACY_POLICY_VERSION'] = 'privacy-e2e-v1';
+    process.env['PASSWORD_RESET_ENABLED'] = 'false';
     process.env['ALLOW_UNSAFE_DB_ROLE_FOR_TESTS'] = 'false';
     testingModule = await Test.createTestingModule({
       imports: [AppConfigModule, PrismaModule],

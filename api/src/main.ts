@@ -55,6 +55,7 @@ async function bootstrap(): Promise<void> {
       'Authorization',
       'Idempotency-Key',
       'X-Request-Id',
+      'X-AccessLoop-CSRF',
     ],
     exposedHeaders: ['X-Request-Id'],
     credentials: true,
