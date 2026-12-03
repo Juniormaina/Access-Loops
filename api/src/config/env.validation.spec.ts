@@ -25,6 +25,11 @@ const validEnv: NodeJS.ProcessEnv = {
   TERMS_POLICY_VERSION: 'terms-v1',
   PRIVACY_POLICY_VERSION: 'privacy-v1',
   PASSWORD_RESET_ENABLED: 'false',
+  REQUEST_MIN_DURATION_MINUTES: '30',
+  REQUEST_MAX_DURATION_DAYS: '30',
+  REQUEST_MIN_LEAD_MINUTES: '0',
+  REQUEST_START_PAST_TOLERANCE_SECONDS: '60',
+  REQUEST_OPEN_CAP_PER_USER: '5',
 };
 
 describe('validateEnvironment', () => {

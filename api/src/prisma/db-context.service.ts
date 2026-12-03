@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { PrismaService } from './prisma.service.js';
+import { DomainException } from '../common/errors/domain.exception.js';
 
 /** RLS identity applied to one database transaction. */
 export interface DbContext {
@@ -16,6 +17,9 @@ export interface VerifiedPrincipalContext {
   readonly activeOrganisationId: string | null;
   readonly platformRole: 'USER' | 'ADMIN';
 }
+
+/** Tenant role read under the caller's RLS context. */
+export type VerifiedOrganisationRole = 'ORG_ADMIN' | 'ORG_STAFF';
 
 /** Callback allowed to write the mandatory system audit event. */
 export type SystemAuditWriter = (
@@ -80,7 +84,7 @@ export class DbContextService {
   runAsUser<T>(
     userId: string,
     organisationId: string | undefined,
-    fn: (tx: Prisma.TransactionClient) => Promise<T>,
+    fn: (tx: Prisma.TransactionClient, afterCommit: AfterCommit) => Promise<T>,
     requestId?: string,
   ): Promise<T> {
     return this.run(
@@ -109,6 +113,61 @@ export class DbContextService {
         ...(requestId ? { requestId } : {}),
       },
       async (tx) => fn(tx),
+    );
+  }
+
+  /** Runs verified-principal work in an explicitly selected organisation. */
+  runAsPrincipalInOrganisation<T>(
+    principal: VerifiedPrincipalContext,
+    organisationId: string,
+    fn: (
+      tx: Prisma.TransactionClient,
+      afterCommit: AfterCommit,
+      organisationRole: VerifiedOrganisationRole | null,
+    ) => Promise<T>,
+    options: { readonly lockOrganisation?: boolean } = {},
+    requestId?: string,
+  ): Promise<T> {
+    return this.runInternal(
+      {
+        userId: principal.userId,
+        organisationId,
+        isPlatformAdmin: principal.platformRole === 'ADMIN',
+        ...(requestId ? { requestId } : {}),
+      },
+      async (tx, afterCommit) => {
+        if (options.lockOrganisation) {
+          await tx.$queryRaw`
+            SELECT id FROM organisations
+            WHERE id = ${organisationId}::uuid
+            FOR UPDATE
+          `;
+        }
+        if (principal.platformRole === 'ADMIN') {
+          return fn(tx, afterCommit, null);
+        }
+        const memberships = options.lockOrganisation
+          ? await tx.$queryRaw<Array<{ role: VerifiedOrganisationRole }>>`
+              SELECT role FROM organisation_members
+              WHERE user_id = ${principal.userId}::uuid
+                AND organisation_id = ${organisationId}::uuid
+              FOR SHARE
+            `
+          : await tx.$queryRaw<Array<{ role: VerifiedOrganisationRole }>>`
+              SELECT role FROM organisation_members
+              WHERE user_id = ${principal.userId}::uuid
+                AND organisation_id = ${organisationId}::uuid
+            `;
+        const membership = memberships[0];
+        if (!membership) {
+          throw new DomainException(
+            'NOT_FOUND',
+            'The requested resource was not found.',
+            404,
+          );
+        }
+        return fn(tx, afterCommit, membership.role);
+      },
     );
   }
 

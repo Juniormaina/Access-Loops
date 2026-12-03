@@ -15,6 +15,7 @@ import {
   AUTH_THROTTLE_KEY,
   IS_PUBLIC_KEY,
   ORG_ROLES_KEY,
+  OPTIONAL_AUTH_KEY,
   PLATFORM_ROLES_KEY,
   REQUIRED_PERMISSION_KEY,
 } from './auth.metadata.js';
@@ -41,10 +42,15 @@ export class JwtAuthGuard implements CanActivate {
       context.getHandler(),
       context.getClass(),
     ]);
-    if (isPublic) return true;
+    const optionalAuth = this.reflector.getAllAndOverride<boolean>(
+      OPTIONAL_AUTH_KEY,
+      [context.getHandler(), context.getClass()],
+    );
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const header = request.headers.authorization;
     if (typeof header !== 'string' || !header.startsWith('Bearer ')) {
+      if (isPublic && optionalAuth && header === undefined) return true;
+      if (isPublic && !optionalAuth) return true;
       throw new UnauthorizedException('Authentication required.');
     }
     const token = header.slice(7).trim();

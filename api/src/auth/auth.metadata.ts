@@ -8,6 +8,8 @@ import type { Permission } from './permissions.js';
 
 /** Metadata key marking routes that do not require an access token. */
 export const IS_PUBLIC_KEY = 'accessloop:is-public';
+/** Metadata key allowing a public route to populate a principal when a token is present. */
+export const OPTIONAL_AUTH_KEY = 'accessloop:optional-auth';
 /** Metadata key naming a permission required by an endpoint. */
 export const REQUIRED_PERMISSION_KEY = 'accessloop:permission';
 /** Metadata key for direct platform-role requirements. */
@@ -20,6 +22,10 @@ export const AUTH_THROTTLE_KEY = 'accessloop:auth-throttle';
 /** Marks an endpoint as intentionally available without a bearer token. */
 export const Public = (): MethodDecorator & ClassDecorator =>
   SetMetadata(IS_PUBLIC_KEY, true);
+
+/** Marks a public route to authenticate an optional valid bearer token. */
+export const OptionalAuth = (): MethodDecorator & ClassDecorator =>
+  SetMetadata(OPTIONAL_AUTH_KEY, true);
 
 /** Requires the named permission from the central permission matrix. */
 export const RequirePermission = (

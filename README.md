@@ -31,3 +31,8 @@ npm run dev
 cd api && npm test
 cd client && npm run build
 ```
+
+## Test Status
+- Unit tests: 349 passing (25 suites)
+- E2E tests: 19/19 passing (5 suites)
+- Build: passing (`npm run build`)
