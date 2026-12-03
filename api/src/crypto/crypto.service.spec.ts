@@ -78,4 +78,16 @@ describe('CryptoService', () => {
     ) as { keyId: string };
     expect(parsed.keyId).toBe('k2');
   });
+
+  it('rewraps old ciphertext under the current KEK and preserves old-key decryption during rotation', async () => {
+    const keys = new MemoryKeyProvider();
+    const service = new CryptoService(keys);
+    const oldValue = await service.encrypt('stored health text', 'device_requests', 'justification_ciphertext', 'record-1');
+    keys.activeId = 'k2';
+    const rotated = await service.rewrap(oldValue, 'device_requests', 'justification_ciphertext', 'record-1');
+    expect(rotated).not.toBe(oldValue);
+    expect(service.keyIdFromCiphertext(rotated)).toBe('k2');
+    await expect(service.decrypt(oldValue, 'device_requests', 'justification_ciphertext', 'record-1')).resolves.toBe('stored health text');
+    await expect(service.decrypt(rotated, 'device_requests', 'justification_ciphertext', 'record-1')).resolves.toBe('stored health text');
+  });
 });

@@ -3,9 +3,18 @@ import { PERMISSION_MATRIX, permissionsFor } from './permissions.js';
 describe('permission matrix', () => {
   it.each([
     ['ANONYMOUS', []],
-    ['USER', ['request:create', 'device:discover', 'consent:manage']],
-    ['ORG_STAFF', ['device:create', 'loan:return', 'inspection:create']],
-    ['ORG_ADMIN', ['member:manage', 'request:decide', 'audit:read']],
+    [
+      'USER',
+      ['request:create', 'device:discover', 'consent:manage', 'loan:read-own'],
+    ],
+    [
+      'ORG_STAFF',
+      ['device:create', 'loan:return', 'loan:read-org', 'inspection:create'],
+    ],
+    [
+      'ORG_ADMIN',
+      ['member:manage', 'request:decide', 'loan:cancel', 'audit:read'],
+    ],
     ['ADMIN', ['org:verify', 'user:suspend', 'audit:read']],
   ] as const)('%s has only its documented grant set', (role, expected) => {
     const actual = PERMISSION_MATRIX[role];

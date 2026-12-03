@@ -8,6 +8,17 @@ import { CryptoModule } from './crypto/crypto.module.js';
 import { AuditModule } from './audit/audit.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CommonModule } from './common/common.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
+import { OrganisationsModule } from './organisations/organisations.module.js';
+import { DevicesModule } from './devices/devices.module.js';
+import { CategoriesModule } from './categories/categories.module.js';
+import { UsersModule } from './users/users.module.js';
+import { RequestsModule } from './requests/requests.module.js';
+import { LoansModule } from './loans/loans.module.js';
+import { InspectionsModule } from './inspections/inspections.module.js';
+import { ConsentsModule } from './consents/consents.module.js';
+import { ErasureModule } from './erasure/erasure.module.js';
+import { IdempotencyModule } from './common/idempotency/idempotency.module.js';
 import { REDACT_PATHS } from './common/logging/redaction.js';
 import { ConfigService } from '@nestjs/config';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -56,6 +67,17 @@ function serializeResponse(response: ServerResponse): { statusCode: number } {
     AuditModule,
     AuthModule,
     CommonModule,
+    NotificationsModule,
+    OrganisationsModule,
+    DevicesModule,
+    CategoriesModule,
+    UsersModule,
+    IdempotencyModule,
+    RequestsModule,
+    LoansModule,
+    InspectionsModule,
+    ConsentsModule,
+    ErasureModule,
     ...(process.env.OBSERVE_APP_KEY && process.env.OBSERVE_APP_SECRET
       ? [
           ObserveModule.forRoot({

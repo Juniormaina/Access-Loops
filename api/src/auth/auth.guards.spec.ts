@@ -137,8 +137,10 @@ describe('JwtAuthGuard', () => {
   it('rejects a tampered signature', async () => {
     const { guard, context, request } = setup();
     const original = await token();
+    const [header, payload, signature] = original.split('.');
+    const changedSignature = `${signature?.startsWith('a') ? 'b' : 'a'}${signature?.slice(1) ?? ''}`;
     request.headers['authorization'] =
-      `Bearer ${original.slice(0, -1)}${original.endsWith('a') ? 'b' : 'a'}`;
+      `Bearer ${header}.${payload}.${changedSignature}`;
     await expect(guard.canActivate(context)).rejects.toBeInstanceOf(
       UnauthorizedException,
     );

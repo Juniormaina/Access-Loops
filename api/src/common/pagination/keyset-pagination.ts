@@ -18,10 +18,17 @@ export function encodeCursor(cursor: PageCursor): string {
 export function parsePageOptions(
   rawLimit?: string,
   rawCursor?: string,
+  maxLimit = 100,
 ): PageOptions {
   const limit = rawLimit === undefined ? 20 : Number(rawLimit);
-  if (!Number.isInteger(limit) || limit < 1 || limit > 100)
-    throw new Error('limit must be between 1 and 100');
+  if (
+    !Number.isInteger(limit) ||
+    limit < 1 ||
+    !Number.isInteger(maxLimit) ||
+    maxLimit < 1 ||
+    limit > maxLimit
+  )
+    throw new Error(`limit must be between 1 and ${maxLimit}`);
   if (rawCursor === undefined) return { limit };
   let parsed: unknown;
   try {
@@ -42,7 +49,9 @@ export function parsePageOptions(
     typeof value.createdAt !== 'string' ||
     typeof value.id !== 'string' ||
     Number.isNaN(Date.parse(value.createdAt)) ||
-    value.id.length > 64
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      value.id,
+    )
   )
     throw new Error('cursor is invalid');
   return { limit, cursor: { createdAt: value.createdAt, id: value.id } };

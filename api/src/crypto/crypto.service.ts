@@ -98,9 +98,22 @@ export class CryptoService {
     ]).toString('utf8');
   }
 
+  /** Rewraps a stored envelope under the current key without exposing plaintext to logs. */
+  async rewrap(encoded: string, table: string, column: string, recordId: string): Promise<string> {
+    const envelope = this.parseEnvelope(encoded);
+    const current = await this.keyProvider.current();
+    if (current.id === envelope.keyId) return encoded;
+    const plaintext = await this.decrypt(encoded, table, column, recordId);
+    return this.encrypt(plaintext, table, column, recordId);
+  }
+
   /** Hashes refresh tokens and other opaque secrets for storage. */
   sha256Hex(value: string): string {
     return createHash('sha256').update(value, 'utf8').digest('hex');
+  }
+  /** Reads the non-secret key identifier stored in a validated ciphertext envelope. */
+  keyIdFromCiphertext(encoded: string): string {
+    return this.parseEnvelope(encoded).keyId;
   }
   /** Returns cryptographically secure random bytes. */
   randomBytes(size: number): Buffer {

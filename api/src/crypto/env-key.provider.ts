@@ -33,7 +33,9 @@ export class EnvKeyProvider implements KeyProvider, OnModuleInit {
   /** Resolves the configured key id; env provider supports one key only. */
   async byId(id: string): Promise<KekReference> {
     const active = await this.current();
-    if (active.id !== id) throw new Error('Encryption key is unavailable');
-    return active;
+    if (active.id === id) return active;
+    const previousId = this.config.get<string>('CRYPTO_KEK_PREVIOUS_ID');
+    if (previousId === id) return { id, key: Buffer.from(this.config.getOrThrow<string>('CRYPTO_KEK_PREVIOUS_BASE64'), 'base64') };
+    throw new Error('Encryption key is unavailable');
   }
 }

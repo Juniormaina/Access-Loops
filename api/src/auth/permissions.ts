@@ -7,11 +7,14 @@ export const PERMISSIONS = [
   'device:discover',
   'device:create',
   'device:update',
+  'member:read',
   'device:retire',
   'request:create',
   'request:read-own',
   'request:read-org',
   'request:decide',
+  'loan:read-own',
+  'loan:read-org',
   'loan:handover',
   'loan:return',
   'loan:cancel',
@@ -19,6 +22,10 @@ export const PERMISSIONS = [
   'audit:read',
   'consent:manage',
   'user:suspend',
+  'user:read-own',
+  'user:update-own',
+  'user:delete-own',
+  'user:export-own',
 ] as const;
 
 /** Literal permission names understood by the guards and services. */
@@ -32,15 +39,21 @@ const userPermissions = [
   'device:discover',
   'request:create',
   'request:read-own',
+  'loan:read-own',
   'consent:manage',
+  'user:read-own',
+  'user:update-own',
+  'user:delete-own',
+  'user:export-own',
 ] as const satisfies readonly Permission[];
 
 const staffPermissions = [
   ...userPermissions,
-  'org:update',
   'device:create',
   'device:update',
   'request:read-org',
+  'request:decide',
+  'loan:read-org',
   'loan:handover',
   'loan:return',
   'inspection:create',
@@ -48,7 +61,9 @@ const staffPermissions = [
 
 const orgAdminPermissions = [
   ...staffPermissions,
+  'org:update',
   'member:manage',
+  'member:read',
   'device:retire',
   'request:decide',
   'loan:cancel',
