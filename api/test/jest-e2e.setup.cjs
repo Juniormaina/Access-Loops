@@ -22,5 +22,6 @@ process.env.THROTTLE_TTL_MS = '60000';
 process.env.THROTTLE_LIMIT = '60';
 process.env.TERMS_POLICY_VERSION = 'terms-e2e-v1';
 process.env.PRIVACY_POLICY_VERSION = 'privacy-e2e-v1';
+process.env.HEALTH_DATA_POLICY_VERSION = 'health-test-v1';
 process.env.PASSWORD_RESET_ENABLED = 'false';
 process.env.ALLOW_UNSAFE_DB_ROLE_FOR_TESTS = 'false';
