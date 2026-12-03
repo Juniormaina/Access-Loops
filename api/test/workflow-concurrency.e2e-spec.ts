@@ -211,7 +211,7 @@ describe('serialized request and loan transitions with real RLS', () => {
         { reason: 'Allocation not approved' },
         'foreign-deny-key-0001',
       ),
-    ).rejects.toMatchObject({ statusCode: 404 });
+    ).rejects.toMatchObject({ status: 404 });
   });
 
   it('encrypts optional justification and omits it from list and idempotency response bodies', async () => {
