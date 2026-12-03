@@ -39,7 +39,7 @@ CREATE TABLE "users" (
     "platform_role" "platform_role" NOT NULL DEFAULT 'USER',
     "status" "user_status" NOT NULL DEFAULT 'ACTIVE',
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+    "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "deleted_at" TIMESTAMPTZ(3),
 
     CONSTRAINT "users_pkey" PRIMARY KEY ("id")
@@ -60,7 +60,7 @@ CREATE TABLE "user_credentials" (
 
 -- CreateTable
 CREATE TABLE "refresh_tokens" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "user_id" UUID NOT NULL,
     "family_id" UUID NOT NULL,
     "token_hash" TEXT NOT NULL,
@@ -94,7 +94,7 @@ CREATE TABLE "organisations" (
     "verification_status" "organisation_verification_status" NOT NULL DEFAULT 'PENDING',
     "verified_at" TIMESTAMPTZ(3),
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+    "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "deleted_at" TIMESTAMPTZ(3),
 
     CONSTRAINT "organisations_pkey" PRIMARY KEY ("id")
@@ -133,7 +133,7 @@ CREATE TABLE "assistive_devices" (
     "category_id" UUID NOT NULL,
     "organisation_id" UUID NOT NULL,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+    "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "deleted_at" TIMESTAMPTZ(3),
 
     CONSTRAINT "assistive_devices_pkey" PRIMARY KEY ("id")
@@ -154,7 +154,7 @@ CREATE TABLE "device_requests" (
     "decided_at" TIMESTAMPTZ(3),
     "decision_reason" TEXT,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+    "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "device_requests_pkey" PRIMARY KEY ("id")
 );
@@ -172,7 +172,7 @@ CREATE TABLE "loans" (
     "handed_over_at" TIMESTAMPTZ(3),
     "returned_at" TIMESTAMPTZ(3),
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+    "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "loans_pkey" PRIMARY KEY ("id")
 );
@@ -251,7 +251,7 @@ CREATE TABLE "service_providers" (
     "user_id" UUID,
     "organisation_id" UUID,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+    "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "deleted_at" TIMESTAMPTZ(3),
 
     CONSTRAINT "service_providers_pkey" PRIMARY KEY ("id")
@@ -669,6 +669,7 @@ BEGIN
     GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO accessloop_app;
 
     -- Prisma's bookkeeping table is not the app's business.
+    CREATE TABLE IF NOT EXISTS "_prisma_migrations" (id text PRIMARY KEY);
     REVOKE ALL ON "_prisma_migrations" FROM accessloop_app;
 
     -- Immutable evidence.

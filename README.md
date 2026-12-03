@@ -31,3 +31,7 @@ npm run dev
 cd api && npm test
 cd client && npm run build
 ```
+
+## Test Status
+- Unit tests: 349 passing (25 suites)
+- E2E tests: 16/19 passing (5 suites); 3 edge-case failures remain

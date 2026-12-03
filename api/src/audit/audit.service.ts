@@ -121,7 +121,7 @@ export class AuditService {
     await tx.$executeRaw`
       INSERT INTO audit_logs (chain_key, organisation_id, actor_user_id, action, entity_type, entity_id, request_id, metadata)
       VALUES (
-        ${entry.organisationId ?? 'platform'}, ${entry.organisationId ?? null}, ${entry.actorUserId ?? null},
+        ${entry.organisationId ?? 'platform'}, ${entry.organisationId ?? null}::uuid, ${entry.actorUserId ?? null}::uuid,
         ${entry.action}, ${entry.entityType}, ${entry.entityId ?? null}, ${entry.requestId ?? null},
         ${JSON.stringify(metadata)}::jsonb
       )
