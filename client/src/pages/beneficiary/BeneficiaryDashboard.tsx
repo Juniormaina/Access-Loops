@@ -11,8 +11,8 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 
 const navigation = [
   { label: "Dashboard", path: "/beneficiary/dashboard", icon: Home },
@@ -22,7 +22,46 @@ const navigation = [
 ];
 
 function BeneficiaryDashboard() {
+  const location = useLocation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const wasSidebarOpen = useRef(false);
+
+  // Move keyboard focus into the sidebar when it opens
+  // and return focus to the menu button when it closes.
+  useEffect(() => {
+    if (isSidebarOpen) {
+      wasSidebarOpen.current = true;
+
+      const firstFocusable = sidebarRef.current?.querySelector<HTMLElement>(
+        "a[href], button:not([disabled])",
+      );
+
+      firstFocusable?.focus();
+    } else if (wasSidebarOpen.current) {
+      menuButtonRef.current?.focus();
+      wasSidebarOpen.current = false;
+    }
+  }, [isSidebarOpen]);
+
+  // Allow users to close the mobile sidebar with Escape.
+  useEffect(() => {
+    if (!isSidebarOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isSidebarOpen]);
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -38,6 +77,7 @@ function BeneficiaryDashboard() {
         </Link>
 
         <button
+          ref={menuButtonRef}
           type="button"
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
           className="rounded-lg p-2 text-slate-700 hover:bg-slate-100"
@@ -51,6 +91,7 @@ function BeneficiaryDashboard() {
       <div className="flex min-h-screen">
         {/* Sidebar */}
         <aside
+          ref={sidebarRef}
           className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0 ${
             isSidebarOpen ? "translate-x-0" : "-translate-x-full"
           }`}
@@ -82,12 +123,13 @@ function BeneficiaryDashboard() {
 
             <nav aria-label="Beneficiary navigation" className="space-y-2">
               {navigation.map(({ label, path, icon: Icon }) => {
-                const isActive = label === "Dashboard";
+                const isActive = location.pathname === path;
 
                 return (
                   <Link
                     key={label}
                     to={path}
+                    aria-current={isActive ? "page" : undefined}
                     onClick={() => setIsSidebarOpen(false)}
                     className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
                       isActive
