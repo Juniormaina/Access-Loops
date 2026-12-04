@@ -23,13 +23,40 @@
 
 ## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
+Back end Architecture for AccessLoops
 ## Project setup
 
 ```bash
+$ cd Access-Loops
+$ cd api
 $ npm install
 ```
+
+## Database and device categories
+
+The API uses Prisma 6.19.3. `prisma` and `@prisma/client` must stay on the same
+version; both the package manifest and lockfile currently resolve to 6.19.3.
+`prisma.config.ts` registers the seed command using Prisma's current config
+format. The database connection URLs remain in `prisma/schema.prisma` and
+`.env`.
+
+After configuring `DATABASE_URL` and `DIRECT_URL` (see `.env.example`) and
+applying migrations, populate the initial, active device categories with:
+
+```bash
+npm run db:seed
+```
+
+This invokes `prisma db seed` using the seed command registered in
+`prisma.config.ts`. The seed uses `DIRECT_URL` when available (the application
+database role is read-only for global category reference data), falling back to
+`DATABASE_URL`. It upserts Mobility, Hearing Support, and Visual Support by
+their unique names, so rerunning it does not create duplicates and restores
+these initial categories to active status.
+
+`GET /api/v1/categories` returns active categories ordered by name. It requires
+a valid bearer token with the `device:discover` permission; an ordinary active
+user has this permission. Each result contains `id`, `name`, and `description`.
 
 ## Compile and run the project
 
@@ -97,29 +124,6 @@ Or do it by hand: create an application and an API key at [observe.nestjs.com](h
 
 The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
 
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
 
 ## License
 
