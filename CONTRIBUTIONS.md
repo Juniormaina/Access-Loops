@@ -15,7 +15,11 @@ AccessLoop is an assistive-technology access network where hospitals, rehab cent
 - Documented The Backend Architecture, db design and APIs
 
 ## Junior Maina
-
+- Initial project commit and repository setup.
+- Dashboard integration: beneficiary, organisation staff/admin, and platform admin dashboards wired to live API.
+- Auth context, protected routes, API client with refresh handling.
+- Client test stack: Vitest + RTL unit tests and Playwright E2E.
+- Integration branch management and pull request reviews.
 
 ## Brian Kiptoo
 
