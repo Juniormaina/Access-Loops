@@ -46,6 +46,6 @@ function redisConnection(url: string): {
     BullModule.registerQueue({ name: 'notifications' }),
   ],
   providers: [NotificationEventsService, { provide: DOMAIN_EVENT_PORT, useExisting: NotificationEventsService }],
-  exports: [NotificationEventsService, BullModule],
+  exports: [NotificationEventsService, DOMAIN_EVENT_PORT, BullModule],
 })
 export class NotificationsModule {}

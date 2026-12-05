@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Req,
 } from '@nestjs/common';
 import { CurrentPrincipal, RequirePermission } from '../auth/auth.metadata.js';
@@ -69,5 +70,21 @@ export class UsersController {
     @Req() r: AuthenticatedRequest,
   ) {
     return this.users.setStatus(p, id, d, r.requestId);
+  }
+  @Get('admin') @RequirePermission('user:list') async listAdmin(
+    @CurrentPrincipal() p: AuthPrincipal,
+    @Query('platformRole') platformRole?: 'USER' | 'ADMIN',
+    @Query('status') status?: 'ACTIVE' | 'SUSPENDED',
+    @Query('cursor') cursor?: string,
+    @Query('limit') limit = '50',
+  ) {
+    const lim = Number(limit);
+    if (!Number.isInteger(lim) || lim < 1 || lim > 100) {
+      throw new (await import('@nestjs/common')).BadRequestException('limit must be between 1 and 100');
+    }
+    if (cursor && (!/^[0-9a-f-]{36}$/i.test(cursor))) {
+      throw new (await import('@nestjs/common')).BadRequestException('cursor must be a UUID');
+    }
+    return this.users.listAdmin(p, { platformRole, status, cursor, limit: lim });
   }
 }

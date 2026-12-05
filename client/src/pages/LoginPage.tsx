@@ -1,18 +1,29 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Accessibility, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Accessibility, Eye, EyeOff, Loader2, LockKeyhole, Mail } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { apiErrorMessage } from "../lib/api";
 
 function LoginPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState("");
   const [errors, setErrors] = useState<{
     email?: string;
     password?: string;
   }>({});
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const redirectTo =
+    (location.state as { from?: string } | null)?.from ?? "/beneficiary/dashboard";
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setFormError("");
 
     const newErrors: { email?: string; password?: string } = {};
 
@@ -32,11 +43,15 @@ function LoginPage() {
       return;
     }
 
-    // Backend authentication will be connected in the API integration task.
-    setErrors({
-      password:
-        "Login is not connected yet. Please check back when authentication is enabled.",
-    });
+    setIsSubmitting(true);
+    try {
+      await login(email.trim(), password);
+      navigate(redirectTo, { replace: true });
+    } catch (cause) {
+      setFormError(apiErrorMessage(cause));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -182,11 +197,22 @@ function LoginPage() {
               )}
             </div>
 
+            {formError && (
+              <p
+                role="alert"
+                className="mb-5 rounded-xl bg-red-50 p-3 text-sm leading-6 text-red-700"
+              >
+                {formError}
+              </p>
+            )}
+
             <button
               type="submit"
-              className="w-full rounded-xl bg-blue-700 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              disabled={isSubmitting}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-70"
             >
-              Log in
+              {isSubmitting && <Loader2 size={18} className="animate-spin" />}
+              {isSubmitting ? "Logging in…" : "Log in"}
             </button>
           </form>
 

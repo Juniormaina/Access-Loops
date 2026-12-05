@@ -194,4 +194,29 @@ export class UsersService {
       requestId,
     );
   }
+
+  async listAdmin(
+    p: AuthPrincipal,
+    options: {
+      platformRole?: 'USER' | 'ADMIN';
+      status?: 'ACTIVE' | 'SUSPENDED';
+      cursor?: string;
+      limit: number;
+    },
+  ) {
+    if (p.platformRole !== 'ADMIN') throw new ForbiddenException();
+    return this.contexts.runAsPrincipal(p, async (tx) => {
+      const rows = await this.repo.listForAdmin(tx, options);
+      const hasMore = rows.length > options.limit;
+      const page = rows.slice(0, options.limit).map((u) => ({
+        ...u,
+        memberships: u.memberships.map((m) => ({
+          organisationId: m.organisationId,
+          role: m.role,
+          name: m.organisation?.name ?? '',
+        })),
+      }));
+      return { items: page, nextCursor: hasMore ? page.at(-1)?.id ?? null : null };
+    });
+  }
 }

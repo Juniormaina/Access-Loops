@@ -178,4 +178,45 @@ export class UsersRepository {
       },
     });
   }
+
+  /** Lists users for platform admin with keyset pagination and optional filters. */
+  listForAdmin(
+    tx: Prisma.TransactionClient,
+    options: {
+      platformRole?: 'USER' | 'ADMIN';
+      status?: 'ACTIVE' | 'SUSPENDED';
+      cursor?: string;
+      limit: number;
+    },
+  ) {
+    const { platformRole, status, cursor, limit } = options;
+    return tx.user.findMany({
+      where: {
+        deletedAt: null,
+        ...(platformRole ? { platformRole } : {}),
+        ...(status ? { status } : {}),
+        ...(cursor ? { id: { lt: cursor } } : {}),
+      },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        platformRole: true,
+        status: true,
+        activeOrganisationId: true,
+        createdAt: true,
+        deletedAt: true,
+        memberships: {
+          select: {
+            organisationId: true,
+            role: true,
+            organisation: { select: { name: true } },
+          },
+          take: 10,
+        },
+      },
+      orderBy: { id: 'desc' },
+      take: limit + 1,
+    });
+  }
 }
