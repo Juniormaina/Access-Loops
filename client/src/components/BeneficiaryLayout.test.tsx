@@ -31,6 +31,7 @@ function renderWithAuth(ui: React.ReactElement) {
 describe('BeneficiaryLayout', () => {
   beforeEach(() => {
     vi.spyOn(api, 'fetchMe').mockResolvedValue(mockUser);
+    vi.spyOn(api, 'restoreSession').mockResolvedValue('mock-token');
     vi.spyOn(api, 'getAccessToken').mockReturnValue('mock-token');
   });
 

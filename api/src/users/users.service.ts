@@ -97,7 +97,23 @@ export class UsersService {
       async (tx) => {
         const u = await this.repo.findMe(tx, p.userId);
         if (!u || u.deletedAt) throw new NotFoundException();
-        return u;
+        return {
+          id: u.id,
+          email: u.email,
+          fullName: u.fullName,
+          platformRole: u.platformRole,
+          status: u.status,
+          activeOrganisationId: u.activeOrganisationId,
+          memberships: (u.memberships ?? [])
+            .filter((m: any) => !m.organisation?.deletedAt)
+            .map((m: any) => ({
+              organisationId: m.organisationId,
+              role: m.role,
+              name: m.organisation?.name ?? '',
+            })),
+          createdAt: u.createdAt,
+          deletedAt: u.deletedAt,
+        };
       },
     );
   }

@@ -5,29 +5,31 @@ import axios, {
 } from "axios";
 
 const BASE_URL = import.meta.env.VITE_API_URL as string;
-const ACCESS_TOKEN_KEY = "accessloop.accessToken";
 
 let memoryToken: string | null = null;
 
-/** Returns the in-memory access token, hydrating once from localStorage. */
+/** Returns the in-memory access token. */
 export function getAccessToken(): string | null {
-  if (memoryToken) return memoryToken;
-  try {
-    memoryToken = window.localStorage.getItem(ACCESS_TOKEN_KEY);
-  } catch {
-    memoryToken = null;
-  }
   return memoryToken;
 }
 
-/** Stores or clears the access token in memory and localStorage. */
+/** Stores or clears the access token in memory only. */
 export function setAccessToken(token: string | null): void {
   memoryToken = token;
+}
+
+/** Attempts to restore an access token from the refresh cookie. */
+export async function restoreSession(): Promise<string | null> {
   try {
-    if (token) window.localStorage.setItem(ACCESS_TOKEN_KEY, token);
-    else window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+    const response = await api.post("/auth/refresh", null, {
+      skipAuthRefresh: true,
+    } as AxiosRequestConfig);
+    const token = response.data.accessToken as string;
+    setAccessToken(token);
+    return token;
   } catch {
-    /* storage unavailable (private mode); memory token still applies */
+    setAccessToken(null);
+    return null;
   }
 }
 
@@ -687,7 +689,7 @@ export async function listAdminUsers(params?: {
   cursor?: string;
   limit?: number;
 }): Promise<Page<AdminUser>> {
-  const response = await api.get<Page<AdminUser>>("/admin/users", { params });
+  const response = await api.get<Page<AdminUser>>("/users/admin", { params });
   return response.data;
 }
 

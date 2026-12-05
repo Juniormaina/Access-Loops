@@ -10,10 +10,10 @@ import {
 import {
   apiErrorMessage,
   fetchMe,
-  getAccessToken,
   login as apiLogin,
   logout as apiLogout,
   register as apiRegister,
+  restoreSession,
   setAccessToken,
   type AuthUser,
   type RegisterInput,
@@ -44,11 +44,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     const bootstrap = async () => {
-      if (!getAccessToken()) {
-        if (active) setIsLoading(false);
-        return;
-      }
       try {
+        const token = await restoreSession();
+        if (!token) {
+          if (active) setIsLoading(false);
+          return;
+        }
         await loadUser();
       } catch {
         setAccessToken(null);
@@ -91,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       /* clearing local state is enough even if the server call fails */
     }
+    setAccessToken(null);
     setUser(null);
   }, []);
 

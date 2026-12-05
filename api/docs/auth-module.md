@@ -73,3 +73,29 @@ npm run lint
 npm test -- --runInBand
 npm run test:e2e -- --runInBand
 ```
+
+## Client token storage and startup session restoration
+
+- Access tokens are held in memory only; they are never written to `localStorage`.
+- Refresh tokens remain in the existing `HttpOnly; Secure; SameSite=Strict` cookie with path `/api/v1/auth`.
+- On `AuthProvider` startup, `restoreSession()` calls `POST /auth/refresh` using the refresh cookie. The request includes credentials and `X-AccessLoop-CSRF: 1`.
+- A successful refresh restores the access token in memory, then the client fetches the complete current user through `GET /users/me`.
+- If refresh fails, in-memory auth state is cleared and the unauthenticated state is shown.
+- Logout calls `POST /auth/logout` to revoke the refresh family and clears in-memory state.
+- CSRF protection is unchanged: refresh and logout require a trusted `Origin` and `X-AccessLoop-CSRF: 1`.
+
+## Organisation switching
+
+- Endpoint: `POST /auth/switch-org` with `{ organisationId }`.
+- The service verifies an active `organisationMember` row for the user and organisation before issuing a token for that active organisation.
+- Unauthorised or non-member switches are rejected (`404` membership not found).
+- The frontend updates memberships and active organisation from `GET /users/me`.
+
+## Test commands
+
+```sh
+cd api && npm test
+cd api && npm run test:e2e
+cd client && npm test
+cd client && npm run build
+```
