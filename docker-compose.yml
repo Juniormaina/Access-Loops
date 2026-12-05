@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: prisma
-      POSTGRES_PASSWORD: 0b4ae025f8cfef74c73717a8ab56b1c2
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: accessloop
     ports:
       - "127.0.0.1:5433:5432"
@@ -24,7 +24,7 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - accessloop-redisdata:/data
     healthcheck:

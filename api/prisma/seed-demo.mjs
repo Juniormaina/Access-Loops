@@ -6,6 +6,10 @@ if (!databaseUrl) {
   throw new Error('Set DIRECT_URL or DATABASE_URL before running the demo seed.');
 }
 
+if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== 'true') {
+  throw new Error('Demo seed is disabled in production. Set ALLOW_DEMO_SEED=true to override (not recommended).');
+}
+
 // The demo seed runs as the owner role (DIRECT_URL) so it can insert the
 // baseline tenant data that the restricted app role is not allowed to write.
 const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl } } });

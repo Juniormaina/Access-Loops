@@ -21,7 +21,7 @@
 - Protected route wrapper + redirect to `/login`.
 - `LoginPage` → `POST /auth/login`; `RegisterPage` → `POST /auth/register` (consents).
 - Vite dev proxy not added; relied on `VITE_API_URL` + CORS.
-- Client `npm test` uses `tsc -b` type-check.
+- Client `npm test` runs `vitest run`; `npm run build` runs `tsc -b && vite build`.
 - Merged `BeneficiaryDashboard`, `DeviceDirectoryPage`, `DeviceDetailsPage` on shared `BeneficiaryLayout`.
 - Live `GET /devices`, `GET /devices/:id`, `GET /categories`.
 - Fixed dead nav links; added `MyRequestsPage` + `MyProfilePage`.
@@ -96,7 +96,7 @@ Host already runs PostgreSQL on port 5432. Docker PostgreSQL exposed on host por
 ## Outstanding / release-readiness
 
 - README.md updated (setup, tests, demo users).
-- CONTRIBUTIONS.md unchanged content (verified exists).
+- CONTRIBUTIONS.md updated with Junior Maina entry.
 - DEPLOYMENT.md added (API + client deployment notes).
 - No screenshots captured; not fabricated.
 

@@ -6,7 +6,8 @@
 - Run: `node dist/main.js` (or via PM2/Docker)
 - Required env: `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `CORS_ORIGINS`, SMTP/AWS as configured
 - Run migrations: `npx prisma migrate deploy` before start
-- Health: `GET /health`
+- Set `POSTGRES_PASSWORD` via environment (not committed).
+- Demo seed (`npm run db:seed:demo`) must not run in production unless `ALLOW_DEMO_SEED=true`.
 
 ## Client (Vite)
 

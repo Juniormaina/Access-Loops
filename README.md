@@ -65,6 +65,8 @@ Auth: JWT access token + refresh cookie. `AuthContext` manages login/register/lo
 
 ### 1. Database + Redis (Docker)
 
+Set `POSTGRES_PASSWORD` (e.g. in root `.env`, gitignored) before compose. Redis bound to localhost only.
+
 ```bash
 docker run -d --name accessloop-pg -p 5433:5432 -e POSTGRES_PASSWORD=postgres postgres:16
 docker run -d --name accessloop-redis -p 6379:6379 redis:7
@@ -95,16 +97,16 @@ npm install
 npm run dev
 ```
 
-Demo users (password `AccessLoop123!`): admin@, orgadmin@, staff@, beneficiary@accessloop.local.
+Demo users (password `AccessLoop123!`): admin@, orgadmin@, staff@, beneficiary@accessloop.local. Local development/testing only; do not use in production. Demo seed disabled in production unless `ALLOW_DEMO_SEED=true`.
 
 ## Tests
 
 ```bash
 cd api && npm test          # 349 unit
 cd api && npm run test:e2e  # 19 e2e
-cd client && npm run build
-cd client && npx vitest run
-cd client && npx playwright test
+cd client && npm test           # vitest run (unit)
+cd client && npm run build      # tsc -b && vite build
+cd client && npm run test:e2e   # playwright
 ```
 
 ## Documentation
