@@ -103,7 +103,7 @@ export class UsersService {
           fullName: u.fullName,
           platformRole: u.platformRole,
           status: u.status,
-          activeOrganisationId: u.activeOrganisationId,
+          activeOrganisationId: p.activeOrganisationId,
           memberships: (u.memberships ?? [])
             .filter((m: any) => !m.organisation?.deletedAt)
             .map((m: any) => ({

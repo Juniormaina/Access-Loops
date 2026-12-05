@@ -63,7 +63,6 @@ export class UsersRepository {
         fullName: true,
         platformRole: true,
         status: true,
-        activeOrganisationId: true,
         createdAt: true,
         deletedAt: true,
         memberships: {

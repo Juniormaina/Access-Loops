@@ -126,7 +126,7 @@ export class JwtAuthGuard implements CanActivate {
               },
               select: {
                 role: true,
-                organisation: { select: { deletedAt: true } },
+                organisationId: true,
               },
               take: 1,
             },
@@ -141,7 +141,15 @@ export class JwtAuthGuard implements CanActivate {
           },
           select: { id: true },
         });
-        return { user, activeSession };
+        let activeOrgDeleted = false;
+        if (claims.activeOrgId && user?.memberships?.[0]) {
+          const org = await tx.organisation.findUnique({
+            where: { id: claims.activeOrgId },
+            select: { deletedAt: true },
+          });
+          activeOrgDeleted = !org || !!org.deletedAt;
+        }
+        return { user, activeSession, activeOrgDeleted };
       },
       request.requestId,
     );
@@ -154,10 +162,7 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('Authentication required.');
     }
     const membership = snapshot.user.memberships[0];
-    if (
-      claims.activeOrgId &&
-      (!membership || membership.organisation.deletedAt)
-    ) {
+    if (claims.activeOrgId && (snapshot.activeOrgDeleted || !membership)) {
       throw new UnauthorizedException('Authentication required.');
     }
     const principal: AuthPrincipal = Object.freeze({
