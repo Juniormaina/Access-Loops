@@ -1,0 +1,56 @@
+# Requirements Traceability Matrix (RTM): AccessLoop
+
+## 1. Purpose and Scope
+This Requirements Traceability Matrix (RTM) connects each requirement documented in the AccessLoop Software Requirements Specification (`SRS.md`) to its corresponding system feature or module, responsible team member, GitHub Project task, verification or test method, and current implementation status.
+
+## 2. Traceability Conventions
+* **Requirement IDs:** `FR-01` through `FR-19` (Functional Requirements) and `NFR-01` through `NFR-13` (Non-Functional Requirements), aligned with `SRS.md`.
+* **Requirement Type:** `Functional` or `Non-Functional`.
+* **Implementation Status:** Update across `Planned`, `In Progress`, `In Review`, or `Verified/Done` in coordination with the Frontend Lead, Backend Lead, and Integration/QA member.
+* **Placeholders:** Replace `[Frontend Lead]`, `[Backend Lead]`, `[QA / Integration Lead]`, and `[Task #]` with actual team member names and GitHub issue/task numbers before finalizing.
+
+---
+
+## 3. Requirements Traceability Matrix
+
+| Req ID | Requirement Description | Type | System Feature / Module | Responsible Team Member | GitHub Project Task | Test Case / Verification Method | Implementation Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `FR-01` | Allow users to register an account with required profile fields and authenticate securely | Functional | Authentication & Account Management | `[Backend Lead]` / `[Frontend Lead]` | `[Task #]` | Auth integration test: valid registration and login succeed; invalid credentials fail | In Progress |
+| `FR-02` | Enforce Role-Based Access Control (RBAC) across Beneficiary, Healthcare Institution, NGO, Supplier, Repair Technician, and Administrator roles | Functional | Auth & RBAC Guards / Middleware | `[Backend Lead]` | `[Task #]` | RBAC test suite: permitted actions succeed per role; unauthorized access returns `401`/`403` | In Progress |
+| `FR-03` | Allow users to view/update profile details and Administrators to activate, deactivate, or assign roles | Functional | User & Admin Management | `[Backend Lead]` / `[Frontend Lead]` | `[Task #]` | Profile & admin test: profile changes persist; deactivated accounts cannot access protected routes | Planned |
+| `FR-04` | Enable Beneficiaries (and authorized caregivers) to submit AT requests with device category, needs, notes, and delivery/pickup preferences | Functional | AT Requests Module | `[Frontend Lead]` / `[Backend Lead]` | `[Task #]` | Request creation test: valid request persists with initial status; missing fields return validation errors | In Progress |
+| `FR-05` | Enable authorized Healthcare Institutions and NGOs to submit or link non-diagnostic referral/support notes to requests | Functional | Referrals & Request Notes | `[Backend Lead]` / `[Frontend Lead]` | `[Task #]` | Referral workflow test: authorized referral links to request; unauthorized roles are denied | Planned |
+| `FR-06` | Allow users to view scoped request lists and inspect detailed status history | Functional | Requests Queue & History View | `[Frontend Lead]` / `[Backend Lead]` | `[Task #]` | Queue & history test: list scopes to user/role and renders full status timeline | Planned |
+| `FR-07` | Allow requesters to update pending request details or cancel unfulfilled requests prior to final dispatch/completion | Functional | Request Lifecycle Actions | `[Backend Lead]` / `[Frontend Lead]` | `[Task #]` | Lifecycle test: pending request updates/cancels cleanly; locked states reject edits | Planned |
+| `FR-08` | Enable Suppliers and authorized coordinators/NGOs to create, view, update, and archive AT device/resource listings | Functional | Inventory Management | `[Backend Lead]` / `[Frontend Lead]` | `[Task #]` | Inventory CRUD test: listing saves category, condition, quantity, and hub; archived items leave active pool | In Progress |
+| `FR-09` | Support searching and filtering available AT listings by category, condition, availability status, and location | Functional | Inventory Search & Filtering | `[Frontend Lead]` / `[Backend Lead]` | `[Task #]` | Filter test: category, condition, status, and location filters return matching items | Planned |
+| `FR-10` | Track item quantities and availability states to prevent allocating unavailable or zero-quantity items | Functional | Inventory Availability Logic | `[Backend Lead]` | `[Task #]` | Quantity boundary test: zero stock marks item unavailable and blocks new allocations | In Progress |
+| `FR-11` | Enable authorized coordinators/NGOs/Admins to match or allocate available devices/resources to eligible requests | Functional | Matching & Allocation Service | `[Backend Lead]` / `[Frontend Lead]` | `[Task #]` | Allocation test: matching links request and device and updates both states consistently | In Progress |
+| `FR-12` | Validate workflow state transitions and reject invalid status jumps | Functional | Workflow State Machine | `[Backend Lead]` | `[Task #]` | State transition test: valid transitions succeed; invalid jumps are rejected | In Progress |
+| `FR-13` | Prevent concurrent or duplicate allocation of the same device unit across active requests | Functional | Allocation Concurrency / Locking | `[Backend Lead]` / `[QA / Integration Lead]` | `[Task #]` | Concurrency test: simultaneous allocations on one item succeed at most once | Planned |
+| `FR-14` | Record workflow timestamps and actor/status changes for auditability | Functional | Audit Trail / Activity Log | `[Backend Lead]` | `[Task #]` | Audit log test: status and allocation updates record actor, timestamp, and state change | Planned |
+| `FR-15` | Enable Repair Technicians and authorized staff to view devices assigned for inspection, maintenance, or refurbishment | Functional | Repair Queue | `[Frontend Lead]` / `[Backend Lead]` | `[Task #]` | Repair queue test: technician views assigned devices and repair context | Planned |
+| `FR-16` | Enable Repair Technicians to update repair status and log technical/condition notes | Functional | Repair Status & Diagnostics | `[Backend Lead]` / `[Frontend Lead]` | `[Task #]` | Repair update test: status changes and diagnostic notes persist accurately | Planned |
+| `FR-17` | Allow `Refurbished/Ready` devices to return to available inventory or link to a waiting request | Functional | Refurbishment-to-Inventory Flow | `[Backend Lead]` | `[Task #]` | End-to-end repair test: completed repair updates device availability for allocation | Planned |
+| `FR-18` | Surface status updates/alerts to relevant stakeholders on request, match, or repair changes | Functional | Notifications / Status Alerts | `[Frontend Lead]` / `[Backend Lead]` | `[Task #]` | Notification test: state changes surface clear updates to relevant stakeholders | Planned |
+| `FR-19` | Allow Administrators and NGOs to view summary counts/metrics across requests, inventory, and repairs | Functional | Summary / Reporting View | `[Frontend Lead]` / `[Backend Lead]` | `[Task #]` | Reporting test: summary counts match underlying request, inventory, and repair records | Planned |
+| `NFR-01` | Provide intuitive core workflows with clear labels and validation feedback | Non-Functional | Frontend UX & Forms | `[Frontend Lead]` / `[QA / Integration Lead]` | `[Task #]` | Usability walkthrough: core tasks complete smoothly with clear form feedback | In Progress |
+| `NFR-02` | Deliver prompt responses (`< 2s` target on local/staging) for standard reads and form submissions | Non-Functional | API & Database Queries | `[QA / Integration Lead]` / `[Backend Lead]` | `[Task #]` | Latency check: verify response times across list, filter, and submission endpoints | Planned |
+| `NFR-03` | Maintain transactional consistency across status and inventory updates without partial writes | Non-Functional | Database Transactions | `[Backend Lead]` / `[QA / Integration Lead]` | `[Task #]` | Rollback test: simulated failure mid-operation leaves request and inventory consistent | In Progress |
+| `NFR-04` | Maintain clean modular code structure, typing/validation, and team documentation | Non-Functional | Backend & Frontend Architecture | `[Backend Lead]` / `[Frontend Lead]` | `[Task #]` | Code quality check: build, typecheck, lint, and unit tests pass cleanly | In Progress |
+| `NFR-05` | Run reliably across standard development/deployment environments with clear setup steps | Non-Functional | Environment & Setup Config | `[QA / Integration Lead]` / `[Backend Lead]` | `[Task #]` | Clean-setup check: verify setup instructions run cleanly in a fresh environment | Planned |
+| `NFR-06` | Support pagination/filtering and record growth without major architectural redesign | Non-Functional | Query Pagination & Schema | `[Backend Lead]` | `[Task #]` | Pagination test: verify list endpoints support pagination and filter parameters | Planned |
+| `NFR-07` | Hash passwords with a strong algorithm and enforce authentication on protected routes | Non-Functional | Security — Auth | `[Backend Lead]` | `[Task #]` | Auth security test: passwords are hashed; unauthenticated calls return `401` | In Progress |
+| `NFR-08` | Enforce server-side authorization and ownership checks on all protected actions | Non-Functional | Security — Authorization | `[Backend Lead]` | `[Task #]` | Authorization test: unauthorized/non-owner requests return `403` | In Progress |
+| `NFR-09` | Validate and sanitize inputs against malformed payloads, injection, and XSS | Non-Functional | Security — Input Validation | `[Backend Lead]` / `[Frontend Lead]` | `[Task #]` | Input validation test: invalid payloads and injection/XSS strings are rejected or safely handled | In Progress |
+| `NFR-10` | Store secrets in environment variables (`.env`) and exclude sensitive files from Git | Non-Functional | Security — Secrets Hygiene | `[QA / Integration Lead]` / `[Backend Lead]` | `[Task #]` | Config check: confirm `.env` is ignored by Git and `.env.example` contains no secrets | In Progress |
+| `NFR-11` | Align UI with WCAG 2.1 AA principles (semantic HTML, contrast, focus indicators, clear labels) | Non-Functional | Accessibility — UI Design | `[Frontend Lead]` / `[QA / Integration Lead]` | `[Task #]` | Accessibility check: verify contrast, semantic landmarks, focus rings, and labels | Planned |
+| `NFR-12` | Support keyboard navigation, screen-reader attributes (`aria-*`), and meaningful alt text | Non-Functional | Accessibility — Assistive Access | `[Frontend Lead]` / `[QA / Integration Lead]` | `[Task #]` | Keyboard & screen-reader test: verify Tab/Enter/Esc flow, ARIA attributes, and alt text | Planned |
+| `NFR-13` | Display clear, non-ambiguous validation and status messages near relevant controls | Non-Functional | Accessibility — Error Feedback | `[Frontend Lead]` | `[Task #]` | Error clarity test: confirm field validation errors are clear and placed near inputs | Planned |
+
+---
+
+## 4. Team Review & Sign-Off
+* **Frontend Lead:** Reviewed UI/module mappings, accessibility items, and status — `[Name / Pending]`
+* **Backend Lead:** Reviewed API/service modules, RBAC, state transitions, and security items — `[Name / Pending]`
+* **Integration / QA Lead:** Reviewed test cases, verification methods, and current progress — `[Name / Pending]`
