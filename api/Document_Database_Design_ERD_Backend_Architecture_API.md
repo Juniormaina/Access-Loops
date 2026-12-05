@@ -4,7 +4,7 @@
 
 ## 1. Purpose and scope
 
-This document describes the Phase 1 data model, backend architecture and REST API of AccessLoop, a multi-tenant assistive technology access network. Phase 1 covers multi-tenant authentication, organisation-owned device inventory (mobility aids only), the request, approve, loan, return, inspect and restock or retire workflow, condition grading, and a tamper-evident audit log. Payments, the repair marketplace and SMS/WhatsApp delivery are out of scope, but module boundaries leave room for them.
+This document describes the Phase 1 data model, backend architecture and REST API of AccessLoop, a multi-tenant assistive technology access network. Phase 1 covers multi-tenant authentication, organisation-owned device inventory, the request, approve, loan, return, inspect and restock or retire workflow, condition grading, and a tamper-evident audit log. Payments, the repair marketplace and SMS/WhatsApp delivery are out of scope, but module boundaries leave room for them.
 
 ## 2. Database design
 
