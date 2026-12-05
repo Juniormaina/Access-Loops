@@ -20,6 +20,9 @@ AccessLoop is an assistive-technology access network where hospitals, rehab cent
 - Auth context, protected routes, API client with refresh handling.
 - Client test stack: Vitest + RTL unit tests and Playwright E2E.
 - Integration branch management and pull request reviews.
+- Docker Compose v2 setup: explicit volume names for accessloop-pgdata and accessloop-redisdata; postgres on 127.0.0.1:5433, redis on 127.0.0.1:6379; bootstrap role accessloop_app (NOBYPASSRLS).
+- Test verification: 349 API unit tests, 19 API e2e tests, 3 client unit tests, Playwright E2E, client production build; only PostgreSQL and Redis run via Compose, API and client tested locally.
+- Documentation updates: DASHBOARD_INTEGRATION_AND_QA.md (Compose v2 verification, local vs Compose test distinction), README.md (setup, tests, demo users), .gitignore (Playwright report and test-results exclusions), api/package-lock.json (platform metadata churn restored to committed version).
 
 ## Brian Kiptoo
 

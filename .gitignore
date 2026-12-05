@@ -41,6 +41,8 @@ pnpm-debug.log*
 # Testing
 coverage/
 .nyc_output/
+client/playwright-report/
+client/test-results/
 
 # Misc
 *.tsbuildinfo

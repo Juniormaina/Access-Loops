@@ -65,9 +65,7 @@ Beneficiary e2e smoke test passed (register/login → browse → detail → crea
 ## Technical Decisions & Environment Configuration
 
 ### 1. Docker and Service Provisioning
-Docker Compose configuration is maintained in `docker-compose.yml` for reproducible local environment setup. During integration, the Docker Compose plugin was unavailable, so PostgreSQL and Redis containers were started directly using `docker run`.
-
-Implication: Developers can use the Compose configuration where supported or start services individually.
+Docker Compose v2 configuration is maintained in `docker-compose.yml` for reproducible local environment setup. Docker Compose v2 (plugin) is now verified working on Ubuntu 26.04 with Docker Engine 29.1.3. PostgreSQL 16 and Redis 7 containers are started via `docker compose up -d postgres redis`, with health checks ensuring readiness before migrations run.
 
 ### 2. PostgreSQL Port Configuration
 Host already runs PostgreSQL on port 5432. Docker PostgreSQL exposed on host port 5433, mapped to container port 5432. Connection host `localhost`, port `5433`; database configured via API env vars.
@@ -92,6 +90,20 @@ Host already runs PostgreSQL on port 5432. Docker PostgreSQL exposed on host por
 - `cd client && npm run build`: passing (tsc -b + vite build).
 - `cd client && npx vitest run`: 3 passed, 1 file.
 - `cd client && npx playwright test`: 9 passed.
+
+### Docker Compose v2 Verification (2026-12-05)
+
+- Docker Engine: 29.1.3, Docker Compose: 2.40.3+ds1-0ubuntu1
+- `docker compose config`: Valid configuration parsed
+- `docker compose up -d postgres redis`: PostgreSQL 16 and Redis 7 started successfully with health checks
+- PostgreSQL connectivity: `pg_isready -U prisma -d accessloop` ✓
+- Restricted role `accessloop_app`: NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOBYPASSRLS ✓
+- Database migrations: `npx prisma migrate deploy` — no pending migrations (already applied)
+- API unit tests: 349 passing
+- API e2e tests: 19 passing
+- Client unit tests: 3 passing (Vitest + RTL)
+- Client build: passing (tsc -b + vite build)
+- Note: Only PostgreSQL and Redis services were started via Docker Compose; API and client were run locally for test verification.
 
 ## Outstanding / release-readiness
 

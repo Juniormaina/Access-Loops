@@ -36,4 +36,6 @@ services:
 
 volumes:
   accessloop-pgdata:
+    name: accessloop-pgdata
   accessloop-redisdata:
+    name: accessloop-redisdata
