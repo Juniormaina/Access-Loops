@@ -65,28 +65,72 @@ Auth: JWT access token + refresh cookie. `AuthContext` manages login/register/lo
 
 ### 1. Database + Redis (Docker)
 
-Set `POSTGRES_PASSWORD` (e.g. in root `.env`, gitignored) before compose. Redis bound to localhost only.
+PostgreSQL and Redis are provided by `docker-compose.yml` (the single
+recommended local setup path). Compose reads the root `.env` (gitignored, never
+committed). PostgreSQL is exposed on `127.0.0.1:5433`; Redis on
+`127.0.0.1:6379` (localhost only).
 
-```bash
-docker run -d --name accessloop-pg -p 5433:5432 -e POSTGRES_PASSWORD=postgres postgres:16
-docker run -d --name accessloop-redis -p 6379:6379 redis:7
-psql -h localhost -p 5433 -U postgres -f infra/postgres/bootstrap.sql
-```
+1. Copy the root `.env.example` to `.env`.
+2. Set strong local values for `POSTGRES_PASSWORD` (administrative `prisma`
+   superuser password) and `APP_DB_PASSWORD` (application `accessloop_app`
+   password).
+3. Configure `api/.env` from `api/.env.example`: `DATABASE_URL` must use
+   `APP_DB_PASSWORD` and `DIRECT_URL` must use `POSTGRES_PASSWORD`; both point
+   at `localhost:5433`.
+4. Start PostgreSQL and Redis:
 
-Or use `docker-compose.yml` where supported.
+   ```bash
+   docker compose up -d postgres redis
+   ```
 
-### 2. Backend
+   The `accessloop_app` role is bootstrapped once by
+   `infra/postgres/bootstrap.sh` from `APP_DB_PASSWORD` when the PostgreSQL
+   data volume is first initialized.
+
+5. Run database migrations:
+
+   ```bash
+   cd api
+   npx prisma migrate deploy
+   ```
+
+6. Start the API and client:
+
+   ```bash
+   cd api && npm run start:dev
+   cd client && npm run dev
+   ```
+
+7. Run the demo seed only when intentionally needed for local development:
+
+   ```bash
+   cd api && npm run db:seed:demo
+   ```
+
+   Demo accounts and predictable demo credentials are for local
+   development/testing only. The seed is disabled in production unless
+   `ALLOW_DEMO_SEED=true`; never run it against a production database.
+
+Deleting the `accessloop-pgdata` Docker volume destroys all local database
+data. Recreating the volume gives a fresh database, but changing
+`POSTGRES_PASSWORD` or `APP_DB_PASSWORD` does **not** change passwords in an
+existing volume; recreate the volume to rotate bootstrap credentials.
+
+### 2. Backend (manual, without Docker)
+
+Requires a running PostgreSQL on `localhost:5433` and Redis on `localhost:6379`.
 
 ```bash
 cd api
 cp .env.example .env
+# Set DATABASE_URL and DIRECT_URL to match your local database credentials.
 npm install
 npx prisma generate
 npx prisma migrate deploy
-npm run db:seed
-npm run db:seed:demo
+npm run db:seed          # device categories (safe to rerun)
 npm run start:dev
 ```
+
 
 ### 3. Frontend
 
