@@ -254,6 +254,7 @@ export class AuthService {
           Array<{
             id: string;
             user_id: string;
+            active_organisation_id: string | null;
             family_id: string;
             expires_at: Date;
             revoked_at: Date | null;
