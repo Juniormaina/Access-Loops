@@ -36,19 +36,7 @@ Access-Loops uses Supabase PostgreSQL as the production database provider. No Re
 
 ## 3. Redis Setup
 
-The `render.yaml` provisions a Render managed Redis service (`accessloop-redis`, starter plan). Render Redis supports:
-
-- TLS (`rediss://`) connections
-- Password authentication
-- Connection pooling and reconnection via ioredis
-
-The application's Redis requirements (ioredis, RateLimiterRedis for HTTP rate limiting, BullMQ for the notification queue) are compatible with Render Redis.
-
-After Blueprint deployment, Render injects `REDIS_URL` into the API service automatically via the `fromService` reference in `render.yaml`. Verify the URL uses `rediss://` and includes a password. The production environment validator in `api/src/config/env.validation.ts:93` requires:
-- A password in `REDIS_URL`
-- TLS (`rediss://`) unless the hostname ends with `.railway.internal` (Render Redis hostnames do not end with `.railway.internal`, so TLS is required)
-
-If Render Redis is not acceptable for your environment, use an external Redis (e.g. Upstash, Redis Cloud, or self-hosted) and set `REDIS_URL` manually as a secret environment variable in the Render dashboard. The URL must use `rediss://` with authentication in production.
+Render Key Value's default internal connection URL uses `redis://` without TLS and may not require authentication, which does not satisfy the production validator in `api/src/config/env.validation.ts` (requires `rediss://` and a non-empty password). Therefore REDIS_URL is configured as a `sync: false` secret and must be supplied from an external Redis provider that issues a `rediss://` URL with authentication (e.g. Upstash, Redis Cloud). Do not wire Render Key Value's default internal URL directly into REDIS_URL.
 
 ## 4. Environment Variable Configuration
 

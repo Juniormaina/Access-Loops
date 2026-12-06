@@ -1,7 +1,7 @@
 services:
   - type: web
     name: accessloop-api
-    env: node
+    runtime: node
     rootDir: api
     buildCommand: npm ci && npx prisma generate && npm run build
     startCommand: npm run start:prod
@@ -14,9 +14,7 @@ services:
       - key: DIRECT_URL
         sync: false
       - key: REDIS_URL
-        fromService:
-          name: accessloop-redis
-          property: url
+        sync: false
       - key: CORS_ORIGINS
         value: https://accessloop-client.onrender.com
       - key: TRUST_PROXY_HOPS
@@ -87,11 +85,10 @@ services:
         sync: false
       - key: OBSERVE_APP_SECRET
         sync: false
-    dependsOn:
-      - accessloop-redis
 
-  - type: static
+  - type: web
     name: accessloop-client
+    runtime: static
     rootDir: client
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
@@ -102,10 +99,3 @@ services:
     envVars:
       - key: VITE_API_URL
         value: https://accessloop-api.onrender.com/api/v1
-    dependsOn:
-      - accessloop-api
-
-redis:
-  - name: accessloop-redis
-    plan: starter
-    ipAllowList: []
