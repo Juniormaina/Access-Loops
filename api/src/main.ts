@@ -6,6 +6,7 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module.js';
+import { redactSecrets } from './common/redact-secrets.js';
 import { ApiExceptionFilter } from './common/filters/api-exception.filter.js';
 import { BigIntJsonInterceptor } from './common/serialization/bigint-json.interceptor.js';
 import { RedisRateLimitService } from './common/logging/redis-rate-limit.service.js';
@@ -110,8 +111,13 @@ async function bootstrap(): Promise<void> {
 }
 
 void bootstrap().catch((error: unknown) => {
+  const name = error instanceof Error ? error.name : 'UnknownError';
+  const message = error instanceof Error ? error.message : String(error);
+  const stack = error instanceof Error ? (error.stack ?? '') : '';
+  const redactedMessage = redactSecrets(message);
+  const redactedStack = redactSecrets(stack);
   process.stderr.write(
-    `Application startup failed (${error instanceof Error ? error.name : 'UnknownError'}).\n`,
+    `Application startup failed (${name}): ${redactedMessage}\n${redactedStack}\n`,
   );
   process.exitCode = 1;
 });
