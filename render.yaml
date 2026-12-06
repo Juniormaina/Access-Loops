@@ -1,0 +1,111 @@
+services:
+  - type: web
+    name: accessloop-api
+    env: node
+    rootDir: api
+    buildCommand: npm ci && npx prisma generate && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          name: accessloop-redis
+          property: url
+      - key: CORS_ORIGINS
+        value: https://accessloop-client.onrender.com
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: BODY_LIMIT
+        value: "1048576"
+      - key: REQUEST_TIMEOUT_MS
+        value: "15000"
+      - key: LOG_LEVEL
+        value: info
+      - key: JWT_ISSUER
+        sync: false
+      - key: JWT_AUDIENCE
+        sync: false
+      - key: JWT_ACCESS_KEY_BASE64
+        sync: false
+      - key: JWT_ACCESS_KEY_ID
+        value: access-current
+      - key: JWT_REFRESH_KEY_BASE64
+        sync: false
+      - key: JWT_ACCESS_TTL_SECONDS
+        value: "900"
+      - key: JWT_REFRESH_TTL_SECONDS
+        value: "2592000"
+      - key: CRYPTO_KEY_PROVIDER
+        value: env
+      - key: CRYPTO_KEK_ID
+        sync: false
+      - key: CRYPTO_KEK_BASE64
+        sync: false
+      - key: THROTTLE_TTL_MS
+        value: "60000"
+      - key: THROTTLE_LIMIT
+        value: "60"
+      - key: ALLOW_UNSAFE_DB_ROLE_FOR_TESTS
+        value: "false"
+      - key: TERMS_POLICY_VERSION
+        value: "2026-01"
+      - key: PRIVACY_POLICY_VERSION
+        value: "2026-01"
+      - key: PASSWORD_RESET_ENABLED
+        value: "false"
+      - key: REQUEST_MIN_DURATION_MINUTES
+        value: "30"
+      - key: REQUEST_MAX_DURATION_DAYS
+        value: "30"
+      - key: REQUEST_MIN_LEAD_MINUTES
+        value: "0"
+      - key: REQUEST_START_PAST_TOLERANCE_SECONDS
+        value: "60"
+      - key: REQUEST_OPEN_CAP_PER_USER
+        value: "5"
+      - key: REQUEST_APPROVAL_MINIMUM_CONDITION
+        value: FAIR
+      - key: HEALTH_DATA_POLICY_VERSION
+        value: "2026-01"
+      - key: NOTIFICATION_QUEUE_MAX_DEPTH
+        value: "10000"
+      - key: RETENTION_JUSTIFICATION_DAYS
+        value: "365"
+      - key: CHAIN_HEAD_HMAC_KEY_BASE64
+        sync: false
+      - key: CHAIN_HEAD_SINK
+        value: file
+      - key: CHAIN_HEAD_FILE
+        value: ./var/audit-chain-heads.jsonl
+      - key: OBSERVE_APP_KEY
+        sync: false
+      - key: OBSERVE_APP_SECRET
+        sync: false
+    dependsOn:
+      - accessloop-redis
+
+  - type: static
+    name: accessloop-client
+    rootDir: client
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        value: https://accessloop-api.onrender.com/api/v1
+    dependsOn:
+      - accessloop-api
+
+redis:
+  - name: accessloop-redis
+    plan: starter
+    ipAllowList: []

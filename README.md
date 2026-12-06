@@ -156,7 +156,8 @@ cd client && npm run test:e2e   # playwright
 ## Documentation
 
 - `DASHBOARD_INTEGRATION_AND_QA.md` — integration & QA report.
-- `DEPLOYMENT.md` — deployment notes.
+- `DEPLOYMENT.md` — deployment notes (Railway and general).
+- `RENDER_DEPLOYMENT.md` — Render deployment guide.
 - `CONTRIBUTIONS.md` — contribution guidelines.
 
 ## Test Status

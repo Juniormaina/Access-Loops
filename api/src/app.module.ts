@@ -18,6 +18,7 @@ import { LoansModule } from './loans/loans.module.js';
 import { InspectionsModule } from './inspections/inspections.module.js';
 import { ConsentsModule } from './consents/consents.module.js';
 import { ErasureModule } from './erasure/erasure.module.js';
+import { HealthModule } from './health/health.module.js';
 import { IdempotencyModule } from './common/idempotency/idempotency.module.js';
 import { REDACT_PATHS } from './common/logging/redaction.js';
 import { ConfigService } from '@nestjs/config';
@@ -78,6 +79,7 @@ function serializeResponse(response: ServerResponse): { statusCode: number } {
     InspectionsModule,
     ConsentsModule,
     ErasureModule,
+    HealthModule,
     ...(process.env.OBSERVE_APP_KEY && process.env.OBSERVE_APP_SECRET
       ? [
           ObserveModule.forRoot({
