@@ -306,6 +306,11 @@ Background Worker (api/src/worker.ts & jobs/): Decoupled asynchronous tasks (suc
 
 Privacy & Erasure Engineering (consents/, crypto/, erasure/): Built dedicated endpoints and services to record user consent before processing sensitive request details and to anonymize/erase personal data upon valid erasure requests without breaking referential audit integrity. 
 
+7.3 User Interface Walkthrough
+
+![AccessLoop Landing Page](./assets/ui-landing-page.jpeg)
+Figure 7.1: AccessLoop public landing page and entry point for beneficiaries, healthcare institutions, NGOs, and suppliers.
+
 Chapter 8: Testing and Evaluation 
 
 8.1 Testing Strategy 
@@ -351,6 +356,13 @@ Security & Isolation: Verified via auth.e2e-spec.ts and rls-context.e2e-spec.ts,
 Data Integrity Under Concurrency: Verified via workflow-concurrency.e2e-spec.ts, ensuring zero double-allocations during simultaneous loan approvals. 
 
 Auditability & Privacy: Verified via audit-verification.e2e-spec.ts alongside consent and erasure modules. 
+
+8.4 Test Execution & Compose Infrastructure Evidence
+
+To validate the backend against containerized infrastructure, PostgreSQL services are orchestrated via Docker Compose (docker-compose.yml and infra/postgres with bootstrap.sh and DEPLOYMENT.md). Database schema migrations are applied with npx prisma migrate deploy against the Compose-managed PostgreSQL instance (accessloop on localhost:5433), followed by running the Jest test suite (npm test -- --runInBand) covering authentication, guards, consent enforcement, audit logging, device state transitions, idempotency, and serialization.
+
+![API Test Suite Against Compose-Managed Services](./assets/api-compose-tests-passing.jpeg)
+Figure 8.1: Execution of Prisma migrations and Jest test suites (npm test -- --runInBand) against the Docker Compose-managed PostgreSQL service.
 
 Chapter 9: Results, Limitations and Challenges 
 
