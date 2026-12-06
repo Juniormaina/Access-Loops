@@ -90,7 +90,7 @@ export function validateEnvironment(env: NodeJS.ProcessEnv): AppConfig {
   }
   if (nodeEnv === 'production') {
     const redis = new URL(redisUrl);
-    if (redis.protocol !== 'rediss:' || !redis.password) throw new Error('Production REDIS_URL must use TLS and authentication');
+    if (!redis.password || (redis.protocol !== 'rediss:' && !redis.hostname.endsWith('.railway.internal'))) throw new Error('Production REDIS_URL must use authentication, and TLS unless it is on the private network');
   }
   const origins = required(env, 'CORS_ORIGINS')
     .split(',')
