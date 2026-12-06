@@ -302,4 +302,39 @@ export class OrganisationsService {
       return { accepted: true, organisationId, role: invitation.role };
     }, requestId);
   }
+
+  async listAdmin(
+    p: AuthPrincipal,
+    options: {
+      verificationStatus?: string;
+      cursor?: string;
+      limit: number;
+    },
+  ) {
+    if (p.platformRole !== 'ADMIN') throw new ForbiddenException();
+    const { verificationStatus, cursor, limit } = options;
+    let status: OrganisationVerificationStatus | undefined;
+    if (verificationStatus) {
+      status = OrganisationVerificationStatus[verificationStatus as keyof typeof OrganisationVerificationStatus];
+      if (!status) throw new (await import('../common/errors/domain.exception.js')).DomainException('VALIDATION_ERROR', 'Invalid verification status filter.', 400);
+    }
+    return this.contexts.runAsPrincipal(p, async (tx) => {
+      const rows = await this.organisations.listForAdmin(tx, status);
+      const hasMore = rows.length > limit;
+      const page = rows.slice(0, limit).map((o) => ({
+        ...o,
+        ownerId: '', // Will be populated below if needed
+      }));
+      // Fetch owner info separately for the page
+      const ownerIds = await Promise.all(page.map(async (o) => {
+        const member = await tx.organisationMember.findFirst({
+          where: { organisationId: o.id, role: 'ORG_ADMIN' },
+          select: { userId: true },
+          orderBy: { createdAt: 'asc' },
+        });
+        return member?.userId ?? '';
+      }));
+      return { items: page.map((o, i) => ({ ...o, ownerId: ownerIds[i] })), nextCursor: hasMore ? page.at(-1)?.id ?? null : null };
+    });
+  }
 }

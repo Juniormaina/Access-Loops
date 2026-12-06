@@ -16,4 +16,19 @@ export class OrganisationsController {
   @Delete('organisations/:id/members/:memberId') @RequirePermission('member:manage') removeMember(@CurrentPrincipal() p: AuthPrincipal, @Param('id') id: string, @Param('memberId') memberId: string, @Req() r: AuthenticatedRequest) { return this.service.removeMember(p, id, memberId, r.requestId); }
   @Post('organisations/:id/invitations') @RequirePermission('member:manage') invite(@CurrentPrincipal() p: AuthPrincipal, @Param('id') id: string, @Body() d: CreateInvitationDto, @Req() r: AuthenticatedRequest) { return this.service.invite(p, id, d, r.requestId); }
   @Post('organisations/invitations/accept') accept(@CurrentPrincipal() p: AuthPrincipal, @Body() d: AcceptInvitationDto, @Req() r: AuthenticatedRequest) { return this.service.acceptInvitation(p, d, r.requestId); }
+  @Get('admin/organisations') @RequirePermission('org:list') async listAdmin(
+    @CurrentPrincipal() p: AuthPrincipal,
+    @Query('verificationStatus') verificationStatus?: string,
+    @Query('cursor') cursor?: string,
+    @Query('limit') limit = '50',
+  ) {
+    const lim = Number(limit);
+    if (!Number.isInteger(lim) || lim < 1 || lim > 100) {
+      throw new (await import('@nestjs/common')).BadRequestException('limit must be between 1 and 100');
+    }
+    if (cursor && (!/^[0-9a-f-]{36}$/i.test(cursor))) {
+      throw new (await import('@nestjs/common')).BadRequestException('cursor must be a UUID');
+    }
+    return this.service.listAdmin(p, { verificationStatus, cursor, limit: lim });
+  }
 }

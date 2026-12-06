@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Accessibility,
   User,
@@ -8,9 +8,18 @@ import {
   Eye,
   EyeOff,
   UserPlus,
+  Loader2,
 } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { apiErrorMessage } from "../lib/api";
+
+const TERMS_POLICY_VERSION = import.meta.env.VITE_TERMS_POLICY_VERSION as string;
+const PRIVACY_POLICY_VERSION = import.meta.env
+  .VITE_PRIVACY_POLICY_VERSION as string;
 
 function RegisterPage() {
+  const navigate = useNavigate();
+  const { register } = useAuth();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -19,11 +28,13 @@ function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState("");
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setNotice("");
 
     const newErrors: Record<string, string> = {};
 
@@ -56,15 +67,26 @@ function RegisterPage() {
     }
 
     setErrors(newErrors);
-    setNotice("");
 
     if (Object.keys(newErrors).length > 0) {
       return;
     }
 
-    setNotice(
-      "Your details are valid. Account registration will be enabled when the backend is connected.",
-    );
+    setIsSubmitting(true);
+    try {
+      await register({
+        fullName: fullName.trim(),
+        email: email.trim(),
+        password,
+        termsPolicyVersion: TERMS_POLICY_VERSION,
+        privacyPolicyVersion: PRIVACY_POLICY_VERSION,
+      });
+      navigate("/beneficiary/dashboard", { replace: true });
+    } catch (cause) {
+      setErrors({ form: apiErrorMessage(cause) });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -344,6 +366,15 @@ function RegisterPage() {
               </div>
             </div>
 
+            {errors.form && (
+              <p
+                role="alert"
+                className="mb-5 rounded-xl bg-red-50 p-3 text-sm leading-6 text-red-700"
+              >
+                {errors.form}
+              </p>
+            )}
+
             {notice && (
               <p
                 role="status"
@@ -355,9 +386,11 @@ function RegisterPage() {
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-blue-700 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              disabled={isSubmitting}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-70"
             >
-              Create account
+              {isSubmitting && <Loader2 size={18} className="animate-spin" />}
+              {isSubmitting ? "Creating account…" : "Create account"}
             </button>
           </form>
 

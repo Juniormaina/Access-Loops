@@ -9,6 +9,7 @@
   "scripts": {
     "build": "nest build",
     "db:seed": "prisma db seed",
+    "db:seed:demo": "node prisma/seed-demo.mjs",
     "db:migrate:deploy": "prisma migrate deploy",
     "deploy": "nest deploy",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",

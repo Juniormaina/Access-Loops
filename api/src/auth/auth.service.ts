@@ -260,7 +260,7 @@ export class AuthService {
             replaced_by_id: string | null;
           }>
         >`
-          SELECT id, user_id, family_id, expires_at, revoked_at, replaced_by_id
+          SELECT id, user_id, family_id, active_organisation_id, expires_at, revoked_at, replaced_by_id
           FROM refresh_tokens
           WHERE token_hash = ${sha256(rawToken)}
             AND user_id = ${parsed.userId}::uuid
@@ -296,9 +296,20 @@ export class AuthService {
         }
         if (row.expires_at <= now) return { result: 'expired' as const };
         const familyId = parsed.familyId;
+        const candidateOrgId = row.active_organisation_id as string | null;
+        const validatedOrgId = candidateOrgId
+          ? await tx.organisationMember.findFirst({
+              where: {
+                userId: parsed.userId,
+                organisationId: candidateOrgId,
+                organisation: { deletedAt: null },
+              },
+              select: { id: true },
+            }).then((membership) => (membership ? candidateOrgId : null))
+          : null;
         const nextRaw = this.newRefreshToken(parsed.userId, familyId);
         const created = await tx.refreshToken.create({
-          data: this.refreshRow(parsed.userId, familyId, nextRaw),
+          data: this.refreshRow(parsed.userId, familyId, nextRaw, validatedOrgId),
           select: { id: true },
         });
         await tx.refreshToken.update({
@@ -313,13 +324,17 @@ export class AuthService {
           ...(requestId ? { requestId } : {}),
           metadata: { result: 'rotated' },
         });
-        return { result: 'ok' as const, refreshToken: nextRaw };
+        return { result: 'ok' as const, refreshToken: nextRaw, activeOrganisationId: validatedOrgId };
       },
       requestId,
     );
     if (outcome.result !== 'ok') throw this.genericLoginError();
     return {
-      ...(await this.response(parsed.userId, null, parsed.familyId)),
+      ...(await this.response(
+        parsed.userId,
+        outcome.activeOrganisationId ?? null,
+        parsed.familyId,
+      )),
       refreshToken: outcome.refreshToken,
     };
   }
@@ -462,6 +477,20 @@ export class AuthService {
     );
     if (!membership)
       throw new NotFoundException('Organisation membership not found.');
+    await this.contexts.runAsUser(
+      principal.userId,
+      dto.organisationId,
+      async (tx) => {
+        await tx.refreshToken.updateMany({
+          where: {
+            userId: principal.userId,
+            familyId: principal.sessionFamilyId,
+            revokedAt: null,
+          },
+          data: { activeOrganisationId: dto.organisationId },
+        });
+      },
+    );
     return this.response(
       principal.userId,
       dto.organisationId,
@@ -609,6 +638,7 @@ export class AuthService {
     userId: string,
     familyId: string,
     token: string,
+    activeOrganisationId: string | null = null,
   ): Prisma.RefreshTokenCreateInput {
     const expiresAt = new Date(
       Date.now() +
@@ -619,6 +649,9 @@ export class AuthService {
       familyId,
       tokenHash: sha256(token),
       expiresAt,
+      ...(activeOrganisationId
+        ? { activeOrganisationId }
+        : {}),
     };
   }
 }
