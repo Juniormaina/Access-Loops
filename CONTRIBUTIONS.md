@@ -33,3 +33,6 @@ AccessLoop is an assistive-technology access network where hospitals, rehab cent
 
 
 ## Eze Chimzurum
+- Frontend setup and layout: set up the React frontend application and responsive, accessible layout aligned with WCAG 2.1 AA guidelines.
+- Authentication and onboarding pages: built the landing, login, and registration interfaces with form validation and role-aware flows.
+- Beneficiary and institutional views: implemented the beneficiary dashboard, assistive device directory with search and filtering, device details view, request submission and status tracking flows, and institutional/repair interfaces.
