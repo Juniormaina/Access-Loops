@@ -25,6 +25,11 @@ AccessLoop is an assistive-technology access network where hospitals, rehab cent
 - Documentation updates: DASHBOARD_INTEGRATION_AND_QA.md (Compose v2 verification, local vs Compose test distinction), README.md (setup, tests, demo users), .gitignore (Playwright report and test-results exclusions), api/package-lock.json (platform metadata churn restored to committed version).
 
 ## Brian Kiptoo
+- Project background and scope: authored docs/project-background-and-scope.md covering problem statement, target stakeholders, system scope, and UN SDG alignment.
+- Software Requirements Specification: documented functional requirements (FR-01 to FR-19), non-functional requirements (NFR-01 to NFR-13), role permissions, and system constraints in docs/SRS.md.
+- Requirements Traceability Matrix: mapped all SRS requirements to system modules, team leads, GitHub issues, test verification methods, and implementation statuses in docs/requirements-traceability.md.
+- Final capstone report: compiled docs/final-capstone-report.md covering project methodology, system architecture, implementation details, testing results, and outcomes.
+- Presentation, demo script, and user guide: created docs/presentation-outline.md, aligned docs/demo-script.md with the recorded application walkthrough, and authored docs/user-guide.md for beneficiaries and organisational staff.
 
 
 ## Eze Chimzurum
