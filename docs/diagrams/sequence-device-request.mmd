@@ -1,0 +1,22 @@
+sequenceDiagram
+  autonumber
+  actor B as Beneficiary
+  participant UI as React Client
+  participant API as NestJS API
+  participant G as Auth and permission guards
+  participant S as Request Service
+  participant DB as PostgreSQL with RLS
+  participant A as Audit Log
+  B->>UI: Select device and requested dates
+  UI->>API: Submit request + access token + Idempotency-Key
+  API->>G: Authenticate and authorise
+  G-->>API: Principal and permissions
+  API->>S: Validate and create request
+  S->>DB: Check visibility, eligibility, dates and pending duplicate
+  DB-->>S: Validation data
+  S->>DB: Persist request and idempotency result
+  DB-->>S: Created PENDING request
+  S->>A: Append request-created event
+  S-->>API: Request result
+  API-->>UI: Success response
+  UI-->>B: Display confirmation

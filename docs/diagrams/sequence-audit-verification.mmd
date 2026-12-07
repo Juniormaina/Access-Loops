@@ -1,0 +1,26 @@
+sequenceDiagram
+  autonumber
+  actor Admin
+  participant UI as Admin Dashboard
+  participant API as NestJS Admin API
+  participant G as Platform role guard
+  participant S as Audit Service
+  participant DB as PostgreSQL
+  Admin->>UI: Open audit logs
+  UI->>API: Request audit records
+  API->>G: Verify ADMIN role
+  G-->>API: Authorised
+  API->>S: Retrieve audit records
+  S->>DB: Read ordered chain records
+  DB-->>S: Audit records
+  S-->>API: Audit log page
+  API-->>UI: Audit records
+  Admin->>UI: Request chain verification
+  UI->>API: Verify audit chain
+  API->>G: Verify ADMIN role
+  G-->>API: Authorised
+  API->>S: Verify hashes and continuity
+  S->>DB: Read chain
+  DB-->>S: Chain data
+  S-->>API: Verification result
+  API-->>UI: Verification result

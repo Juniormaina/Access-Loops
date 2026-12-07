@@ -1,0 +1,18 @@
+sequenceDiagram
+  autonumber
+  actor User
+  participant UI as React Client
+  participant API as NestJS Auth API
+  participant S as Auth Service
+  participant DB as PostgreSQL
+  User->>UI: Submit registration and consents
+  UI->>API: POST /auth/register
+  API->>S: Validate registration
+  S->>DB: Check email and policy consent
+  DB-->>S: Validation result
+  S->>DB: Create USER, credentials, consent and session
+  DB-->>S: Created records
+  S-->>API: Access token, user and refresh token
+  API-->>UI: 201 JSON (accessToken, user, etc.)
+  API-->>UI: Set refresh token as HTTP-only cookie
+  UI-->>User: Show authenticated application

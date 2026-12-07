@@ -1,0 +1,14 @@
+flowchart TD
+  U([Authenticated user]) --> M{Active membership?}
+  M -- No --> Invite[ORG_ADMIN creates invitation]
+  Invite --> Accept[Invitee accepts valid invitation]
+  Accept --> Member[Membership created or activated]
+  Member --> Role{Membership role}
+  M -- Yes --> Role
+  Role -- ORG_STAFF --> Staff[Operational permissions]
+  Role -- ORG_ADMIN --> Admin[Operational and member-admin permissions]
+  Staff --> Switch[Switch active organisation]
+  Admin --> Switch
+  Switch --> Check{Valid membership in selected tenant?}
+  Check -- Yes --> Context[Use selected organisation context]
+  Check -- No --> Deny[Reject organisation-scoped operation]
