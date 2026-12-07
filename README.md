@@ -174,3 +174,30 @@ cd client && npm run test:e2e   # playwright
 - Client unit: 3 passing (Vitest + RTL)
 - Client E2E: 9 passing (Playwright)
 - Build: passing
+
+## Screenshots
+
+### Landing & Authentication
+| Screen | Preview | Screen | Preview |
+| --- | --- | --- | --- |
+| **01. Landing Page** | ![Landing Page](docs/assets/01_landing.png) | **02. Login** | ![Login](docs/assets/02_login.png) |
+
+### Beneficiary Portal
+| Screen | Preview | Screen | Preview |
+| --- | --- | --- | --- |
+| **03. Beneficiary Dashboard** | ![Beneficiary Dashboard](docs/assets/03_beneficiary_dashboard.png) | **04. Device Catalogue** | ![Device Catalogue](docs/assets/04_device_catalogue.png) |
+| **05. Device Request Form** | ![Device Request Form](docs/assets/05_device_request_form.png) | **06. My Requests** | ![My Requests](docs/assets/06_my_requests.png) |
+
+### Organisation Portal
+| Screen | Preview | Screen | Preview |
+| --- | --- | --- | --- |
+| **07. Organisation Dashboard** | ![Organisation Dashboard](docs/assets/07_org_dashboard.png) | **08. Organisation Inventory** | ![Organisation Inventory](docs/assets/08_org_inventory.png) |
+| **09. Requests Queue** | ![Organisation Requests Queue](docs/assets/09_org_requests_queue.png) | **10. Active Loans** | ![Organisation Loans](docs/assets/10_org_loans.png) |
+| **11. Organisation Members** | ![Organisation Members](docs/assets/11_org_members.png) | | |
+
+### Platform Admin & Audit Verification
+| Screen | Preview | Screen | Preview |
+| --- | --- | --- | --- |
+| **12. Admin Dashboard** | ![Admin Dashboard](docs/assets/12_admin_dashboard.png) | **13. Audit Logs** | ![Admin Audit Logs](docs/assets/13_admin_audit_logs.png) |
+| **14. Audit Hash-Chain Verification** | ![Admin Verify Chain](docs/assets/14_admin_verify_chain.png) | **15. User Management** | ![Admin Users](docs/assets/15_admin_users.png) |
+| **16. Organisation Management** | ![Admin Organisations](docs/assets/16_admin_organisations.png) | | |
