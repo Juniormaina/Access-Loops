@@ -30,6 +30,18 @@ Access-Loops/
 - Platform admin: audit logs, chain verification, user status, org verification.
 - Row-level security on device reads; org-scoped mutations.
 
+**Who can do what** — the actors and the features each one uses.
+
+[![Who can do what](docs/diagrams/use-case-diagram.png)](docs/diagrams/use-case-diagram.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/use-case-diagram.mmd)</sub>
+
+**Organisation membership and access** — how a person joins an organisation and which organisation their actions apply to.
+
+[![Organisation membership and access](docs/diagrams/workflow-membership-access.png)](docs/diagrams/workflow-membership-access.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/workflow-membership-access.mmd)</sub>
+
 ## Tech stack
 
 - Frontend: React + Vite + TypeScript, React Router, Axios.
@@ -52,6 +64,12 @@ Access-Loops/
               └───────────┘         └─────────────┘  └────────┘
 ```
 
+**System architecture** — how the client, API, database and supporting services fit together.
+
+[![System architecture](docs/diagrams/architecture.png)](docs/diagrams/architecture.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/architecture.mmd)</sub>
+
 Auth: JWT access token + refresh cookie. `AuthContext` manages login/register/logout/refresh/me. API uses roles `prisma` (owner/migrations) and `accessloop_app` (RLS-bound).
 
 ## How it works
@@ -60,6 +78,20 @@ Auth: JWT access token + refresh cookie. `AuthContext` manages login/register/lo
 2. Beneficiary browses AVAILABLE devices → creates request (consent + idempotency key).
 3. Org staff/admin reviews requests → approves/rejects → handover loan → return.
 4. Platform admin audits actions via audit logs and verifies chain.
+
+**End-to-end access** — the whole journey from sign-up to a returned, inspected device.
+
+[![End-to-end access](docs/diagrams/workflow-end-to-end.png)](docs/diagrams/workflow-end-to-end.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/workflow-end-to-end.mmd)</sub>
+
+**Registration and sign-in** — what happens between the browser, API and database.
+
+[![Registration and sign-in](docs/diagrams/sequence-registration.png)](docs/diagrams/sequence-registration.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/sequence-registration.mmd)</sub>
+
+Full requirements, business rules and a traceability matrix are in the [Software Requirements Specification and System Diagrams](AccessLoop_SRS_and_System_Diagrams.md).
 
 ## Setup
 
@@ -194,6 +226,18 @@ the beneficiary and the organisation at the same time.
    never create a duplicate.
 6. Open **My requests** to see the request as **Pending**.
 
+**Request flow** — what the system does when a beneficiary submits a request.
+
+[![Request flow](docs/diagrams/sequence-device-request.png)](docs/diagrams/sequence-device-request.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/sequence-device-request.mmd)</sub>
+
+**Request lifecycle** — the states a request moves through.
+
+[![Request lifecycle](docs/diagrams/lifecycle-request.png)](docs/diagrams/lifecycle-request.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/lifecycle-request.mmd)</sub>
+
 ### 2. Decide the request (organisation)
 
 A beneficiary cannot approve their own request. Only the organisation that
@@ -209,6 +253,12 @@ owns the device can.
 4. Back in the beneficiary window, **My requests** now shows **Approved** (or
    **Rejected**, with the reason).
 
+**Decision, handover and return** — the full message flow for this stage and the next.
+
+[![Decision, handover and return](docs/diagrams/sequence-decision-handover-return.png)](docs/diagrams/sequence-decision-handover-return.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/sequence-decision-handover-return.mmd)</sub>
+
 ### 3. Hand over and return (organisation)
 
 1. After approval the device is **Reserved** and a loan is **Scheduled**. Open
@@ -222,6 +272,18 @@ owns the device can.
    and brakes, cleanliness, accessories), whether it was sanitised, and notes.
    Click **Record inspection**. A passing device returns to **Available**; one
    that needs work can be sent for repair.
+
+**Loan lifecycle** — the states a loan moves through.
+
+[![Loan lifecycle](docs/diagrams/lifecycle-loan.png)](docs/diagrams/lifecycle-loan.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/lifecycle-loan.mmd)</sub>
+
+**Device lifecycle** — the states a device moves through.
+
+[![Device lifecycle](docs/diagrams/lifecycle-device.png)](docs/diagrams/lifecycle-device.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/lifecycle-device.mmd)</sub>
 
 Device and loan lifecycle:
 
@@ -245,6 +307,12 @@ Device and loan lifecycle:
    successfully" with the number of entries checked, proving no record was
    altered.
 
+**Audit verification** — how the hash chain is checked.
+
+[![Audit verification](docs/diagrams/sequence-audit-verification.png)](docs/diagrams/sequence-audit-verification.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/sequence-audit-verification.mmd)</sub>
+
 ### What the demo data contains
 
 - **Organisations:** Community Health Support (the organisation you manage with
@@ -265,103 +333,6 @@ Device and loan lifecycle:
 | The seed refuses to run | It is blocked in production. For a demo or staging database only, set `ALLOW_DEMO_SEED=true` and `NODE_ENV=production`. |
 | Seed cannot write to the database | Set `DIRECT_URL` in `api/.env` to the owner (`prisma`) connection, not the restricted `accessloop_app` one. |
 | A request does not appear in the queue | Requests are only shown to the organisation that owns the device. Sign in as that organisation. |
-
-## System diagrams
-
-These diagrams come from the [Software Requirements Specification and System Diagrams](AccessLoop_SRS_and_System_Diagrams.md), which also holds the full requirements, business rules and traceability matrix.
-
-### Architecture
-
-How the client, API, database and supporting services fit together.
-
-#### Architecture
-
-[![System architecture](docs/diagrams/architecture.png)](docs/diagrams/architecture.png)
-
-<sub>Click to enlarge · [Mermaid source](docs/diagrams/architecture.mmd)</sub>
-
-
-### Use cases
-
-Who can do what in the system.
-
-#### Use-case diagram
-
-[![Use-case diagram](docs/diagrams/use-case-diagram.png)](docs/diagrams/use-case-diagram.png)
-
-<sub>Click to enlarge · [Mermaid source](docs/diagrams/use-case-diagram.mmd)</sub>
-
-
-### Sequence diagrams
-
-Step-by-step message flow for the main scenarios.
-
-#### Registration
-
-[![Registration](docs/diagrams/sequence-registration.png)](docs/diagrams/sequence-registration.png)
-
-<sub>Click to enlarge · [Mermaid source](docs/diagrams/sequence-registration.mmd)</sub>
-
-
-#### Beneficiary submits a device request
-
-[![Beneficiary submits a device request](docs/diagrams/sequence-device-request.png)](docs/diagrams/sequence-device-request.png)
-
-<sub>Click to enlarge · [Mermaid source](docs/diagrams/sequence-device-request.mmd)</sub>
-
-
-#### Organisation decision, handover and return
-
-[![Organisation decision, handover and return](docs/diagrams/sequence-decision-handover-return.png)](docs/diagrams/sequence-decision-handover-return.png)
-
-<sub>Click to enlarge · [Mermaid source](docs/diagrams/sequence-decision-handover-return.mmd)</sub>
-
-
-#### Platform administrator verifies audit integrity
-
-[![Platform administrator verifies audit integrity](docs/diagrams/sequence-audit-verification.png)](docs/diagrams/sequence-audit-verification.png)
-
-<sub>Click to enlarge · [Mermaid source](docs/diagrams/sequence-audit-verification.mmd)</sub>
-
-
-### Workflow and lifecycle diagrams
-
-The end-to-end flow and how requests, loans and devices change state.
-
-#### End-to-end assistive-device access
-
-[![End-to-end assistive-device access](docs/diagrams/workflow-end-to-end.png)](docs/diagrams/workflow-end-to-end.png)
-
-<sub>Click to enlarge · [Mermaid source](docs/diagrams/workflow-end-to-end.mmd)</sub>
-
-
-#### Request lifecycle
-
-[![Request lifecycle](docs/diagrams/lifecycle-request.png)](docs/diagrams/lifecycle-request.png)
-
-<sub>Click to enlarge · [Mermaid source](docs/diagrams/lifecycle-request.mmd)</sub>
-
-
-#### Loan lifecycle
-
-[![Loan lifecycle](docs/diagrams/lifecycle-loan.png)](docs/diagrams/lifecycle-loan.png)
-
-<sub>Click to enlarge · [Mermaid source](docs/diagrams/lifecycle-loan.mmd)</sub>
-
-
-#### Device lifecycle
-
-[![Device lifecycle](docs/diagrams/lifecycle-device.png)](docs/diagrams/lifecycle-device.png)
-
-<sub>Click to enlarge · [Mermaid source](docs/diagrams/lifecycle-device.mmd)</sub>
-
-
-#### Organisation membership and access
-
-[![Organisation membership and access](docs/diagrams/workflow-membership-access.png)](docs/diagrams/workflow-membership-access.png)
-
-<sub>Click to enlarge · [Mermaid source](docs/diagrams/workflow-membership-access.mmd)</sub>
-
 
 ## Tests
 
