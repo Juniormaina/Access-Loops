@@ -1,5 +1,4 @@
 import {
-  Accessibility,
   ArrowRight,
   CheckCircle2,
   Heart,
@@ -7,6 +6,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import DeviceIcon from "../../components/DeviceIcon";
 import { Link } from "react-router-dom";
 import AsyncState from "../../components/AsyncState";
 import BeneficiaryLayout from "../../components/BeneficiaryLayout";
@@ -260,7 +260,7 @@ export default function DeviceDirectoryPage() {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-                        <Accessibility size={25} />
+                        <DeviceIcon categoryName={device.category.name} size={25} />
                       </span>
                       <span
                         className={`rounded-full px-3 py-1.5 text-xs font-semibold ${conditionStyles[device.conditionGrade]}`}

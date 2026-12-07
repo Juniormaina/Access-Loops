@@ -1,6 +1,7 @@
 import { useState } from "react";
+import LoopMark from "../components/LoopMark";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Accessibility, Eye, EyeOff, Loader2, LockKeyhole, Mail } from "lucide-react";
+import { Eye, EyeOff, Loader2, LockKeyhole, Mail } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { apiErrorMessage } from "../lib/api";
 
@@ -64,7 +65,7 @@ function LoginPage() {
             aria-label="AccessLoop home"
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-700 text-white">
-              <Accessibility size={24} aria-hidden="true" />
+              <LoopMark size={24} aria-hidden="true" />
             </span>
             <span className="text-xl font-bold tracking-tight text-slate-900">
               Access<span className="text-blue-700">Loop</span>
@@ -224,6 +225,18 @@ function LoginPage() {
             >
               Create an account
             </Link>
+          </p>
+
+          <p className="mt-4 text-center text-xs leading-5 text-slate-500">
+            By signing in you agree to our{" "}
+            <Link to="/terms" className="font-semibold text-blue-700 hover:underline">
+              Terms of Service
+            </Link>{" "}
+            and{" "}
+            <Link to="/privacy" className="font-semibold text-blue-700 hover:underline">
+              Privacy Notice
+            </Link>
+            .
           </p>
 
           <p className="mt-4 text-center text-sm">

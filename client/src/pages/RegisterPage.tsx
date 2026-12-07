@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
+import LoopMark from "../components/LoopMark";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  Accessibility,
   User,
   Mail,
   LockKeyhole,
@@ -99,7 +99,7 @@ function RegisterPage() {
             aria-label="AccessLoop home"
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-700 text-white">
-              <Accessibility size={24} aria-hidden="true" />
+              <LoopMark size={24} aria-hidden="true" />
             </span>
             <span className="text-xl font-bold tracking-tight text-slate-900">
               Access<span className="text-blue-700">Loop</span>
@@ -336,7 +336,18 @@ function RegisterPage() {
                     }}
                     className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-600"
                   />
-                  <span>I agree to the Terms of Service.</span>
+                  <span>
+                    I agree to the{" "}
+                    <Link
+                      to="/terms"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-blue-700 underline hover:text-blue-800"
+                    >
+                      Terms of Service
+                    </Link>
+                    .
+                  </span>
                 </label>
                 {errors.terms && (
                   <p role="alert" className="mt-1 text-sm text-red-600">
@@ -356,7 +367,18 @@ function RegisterPage() {
                     }}
                     className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-600"
                   />
-                  <span>I acknowledge the Privacy Notice.</span>
+                  <span>
+                    I acknowledge the{" "}
+                    <Link
+                      to="/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-blue-700 underline hover:text-blue-800"
+                    >
+                      Privacy Notice
+                    </Link>
+                    .
+                  </span>
                 </label>
                 {errors.privacy && (
                   <p role="alert" className="mt-1 text-sm text-red-600">

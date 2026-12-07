@@ -8,6 +8,7 @@ import {
   Users,
   Ear,
   Eye,
+  FileText,
   Wrench,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -25,7 +26,7 @@ function LandingPage() {
           <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 md:grid-cols-2 md:py-28">
             <div>
               <span className="mb-6 inline-flex items-center gap-2 rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-800">
-                <Accessibility size={17} aria-hidden="true" />
+                <HeartHandshake size={17} aria-hidden="true" />
                 Assistive technology for everyone
               </span>
 
@@ -289,6 +290,40 @@ function LandingPage() {
                   Maintenance and repair coordination for assistive devices.
                 </p>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Terms and privacy */}
+        <section id="legal" className="scroll-mt-24 bg-slate-50 px-6 py-16">
+          <div className="mx-auto max-w-3xl text-center">
+            <ShieldCheck
+              size={34}
+              className="mx-auto text-blue-700"
+              aria-hidden="true"
+            />
+            <h2 className="mt-4 text-2xl font-bold text-slate-900 sm:text-3xl">
+              Your trust comes first
+            </h2>
+            <p className="mt-3 leading-7 text-slate-600">
+              Read how AccessLoop works, what you agree to when you join, and how
+              your personal and health information is protected.
+            </p>
+            <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Link
+                to="/terms"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-800 transition hover:border-blue-300 hover:bg-blue-50"
+              >
+                <FileText size={18} aria-hidden="true" />
+                Terms of Service
+              </Link>
+              <Link
+                to="/privacy"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-800 transition hover:border-blue-300 hover:bg-blue-50"
+              >
+                <ShieldCheck size={18} aria-hidden="true" />
+                Privacy Notice
+              </Link>
             </div>
           </div>
         </section>

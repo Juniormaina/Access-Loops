@@ -1,5 +1,4 @@
 import {
-  Accessibility,
   Building2,
   ClipboardList,
   Home,
@@ -11,6 +10,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import LoopMark from "./LoopMark";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -126,7 +126,7 @@ export default function OrganisationLayout({
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4 lg:hidden">
         <Link to="/" className="flex items-center gap-2">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-700 text-white">
-            <Accessibility size={22} />
+            <LoopMark size={22} />
           </span>
           <span className="text-lg font-bold text-slate-900">
             Access<span className="text-blue-700">Loop</span>
@@ -155,7 +155,7 @@ export default function OrganisationLayout({
           <div className="flex h-20 items-center justify-between border-b border-slate-100 px-6">
             <Link to="/" className="flex items-center gap-2">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-700 text-white">
-                <Accessibility size={24} />
+                <LoopMark size={24} />
               </span>
               <span className="text-xl font-bold text-slate-900">
                 Access<span className="text-blue-700">Loop</span>
