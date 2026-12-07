@@ -1,0 +1,40 @@
+flowchart TB
+  U([Beneficiary / USER])
+  S([Organisation Staff])
+  OA([Organisation Admin])
+  PA([Platform Admin])
+  OA -. also does everything Staff does .-> S
+  subgraph SYS[AccessLoop]
+    direction TB
+    subgraph G1[Account and requests]
+      direction LR
+      UC1((Register and sign in))
+      UC2((Manage own profile))
+      UC3((Browse catalogue))
+      UC4((Submit device request))
+      UC5((View or cancel own requests))
+    end
+    subgraph G2[Organisation operations]
+      direction LR
+      UC6((Manage device inventory))
+      UC7((Review and decide requests))
+      UC8((Manage loans))
+      UC9((Record inspection))
+      UC11((Switch active organisation))
+      UC10((Manage organisation members))
+    end
+    subgraph G3[Platform administration]
+      direction LR
+      UC12((Review audit logs))
+      UC13((Verify audit chain))
+      UC14((Manage users))
+      UC15((Manage organisation verification))
+    end
+  end
+  U --> G1
+  S --> G2
+  OA --> UC10
+  PA --> G3
+  S --> UC1
+  OA --> UC1
+  PA --> UC1

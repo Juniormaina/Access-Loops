@@ -1,0 +1,13 @@
+stateDiagram-v2
+  [*] --> AVAILABLE: Device created and eligible
+  AVAILABLE --> RESERVED: Allocated in approved workflow
+  RESERVED --> ON_LOAN: Handover completed
+  RESERVED --> AVAILABLE: Reservation released where permitted
+  ON_LOAN --> PENDING_INSPECTION: Device returned
+  PENDING_INSPECTION --> AVAILABLE: Inspection confirms safe reuse
+  PENDING_INSPECTION --> IN_REPAIR: Inspection finds repair needed
+  PENDING_INSPECTION --> RETIRED: Unsafe or retired
+  IN_REPAIR --> AVAILABLE: Returned to service through authorised process
+  IN_REPAIR --> RETIRED: Retired
+  AVAILABLE --> RETIRED: Organisation retires device
+  RESERVED --> RETIRED: Eligible retirement

@@ -1,0 +1,8 @@
+stateDiagram-v2
+  [*] --> SCHEDULED: Approved request creates loan
+  SCHEDULED --> ACTIVE: Organisation records handover
+  SCHEDULED --> CANCELLED: Eligible cancellation
+  ACTIVE --> RETURNED: Organisation records return
+  ACTIVE --> ACTIVE: Remains active while overdue
+  RETURNED --> [*]
+  CANCELLED --> [*]

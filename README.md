@@ -276,18 +276,10 @@ How the client, API, database and supporting services fit together.
 
 #### Architecture
 
-```mermaid
-flowchart LR
-  B[Beneficiary browser] --> FE[React and Vite client]
-  O[Organisation browser] --> FE
-  A[Platform admin browser] --> FE
-  FE <-->|HTTP and JSON| API[NestJS REST API]
-  API --> AUTH[Authentication and permission guards]
-  API <--> DB[(PostgreSQL and Prisma)]
-  DB --> RLS[Row-Level Security]
-  API <--> REDIS[(Redis)]
-  API --> AUDIT[Append-only audit log]
-```
+[![System architecture](docs/diagrams/architecture.png)](docs/diagrams/architecture.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/architecture.mmd)</sub>
+
 
 ### Use cases
 
@@ -295,53 +287,10 @@ Who can do what in the system.
 
 #### Use-case diagram
 
-```mermaid
-flowchart LR
-  U([Beneficiary / USER])
-  S([Organisation Staff])
-  OA([Organisation Admin])
-  PA([Platform Admin])
-  subgraph SYS[AccessLoop]
-    UC1((Register and sign in))
-    UC2((Manage own profile))
-    UC3((Browse catalogue and view device))
-    UC4((Submit device request))
-    UC5((View or cancel own requests))
-    UC6((Manage device inventory))
-    UC7((Review and decide requests))
-    UC8((Manage loans))
-    UC9((Record inspection))
-    UC10((Manage organisation members))
-    UC11((Switch active organisation))
-    UC12((Review audit logs))
-    UC13((Verify audit chain))
-    UC14((Manage users))
-    UC15((Manage organisation verification))
-  end
-  U --> UC1
-  U --> UC2
-  U --> UC3
-  U --> UC4
-  U --> UC5
-  S --> UC1
-  S --> UC6
-  S --> UC7
-  S --> UC8
-  S --> UC9
-  S --> UC11
-  OA --> UC1
-  OA --> UC6
-  OA --> UC7
-  OA --> UC8
-  OA --> UC9
-  OA --> UC10
-  OA --> UC11
-  PA --> UC1
-  PA --> UC12
-  PA --> UC13
-  PA --> UC14
-  PA --> UC15
-```
+[![Use-case diagram](docs/diagrams/use-case-diagram.png)](docs/diagrams/use-case-diagram.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/use-case-diagram.mmd)</sub>
+
 
 ### Sequence diagrams
 
@@ -349,130 +298,31 @@ Step-by-step message flow for the main scenarios.
 
 #### Registration
 
-```mermaid
-sequenceDiagram
-  autonumber
-  actor User
-  participant UI as React Client
-  participant API as NestJS Auth API
-  participant S as Auth Service
-  participant DB as PostgreSQL
-  User->>UI: Submit registration and consents
-  UI->>API: POST /auth/register
-  API->>S: Validate registration
-  S->>DB: Check email and policy consent
-  DB-->>S: Validation result
-  S->>DB: Create USER, credentials, consent and session
-  DB-->>S: Created records
-  S-->>API: Access token, user and refresh token
-  API-->>UI: 201 JSON (accessToken, user, etc.)
-  API-->>UI: Set refresh token as HTTP-only cookie
-  UI-->>User: Show authenticated application
-```
+[![Registration](docs/diagrams/sequence-registration.png)](docs/diagrams/sequence-registration.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/sequence-registration.mmd)</sub>
+
 
 #### Beneficiary submits a device request
 
-```mermaid
-sequenceDiagram
-  autonumber
-  actor B as Beneficiary
-  participant UI as React Client
-  participant API as NestJS API
-  participant G as Auth and permission guards
-  participant S as Request Service
-  participant DB as PostgreSQL with RLS
-  participant A as Audit Log
-  B->>UI: Select device and requested dates
-  UI->>API: Submit request + access token + Idempotency-Key
-  API->>G: Authenticate and authorise
-  G-->>API: Principal and permissions
-  API->>S: Validate and create request
-  S->>DB: Check visibility, eligibility, dates and pending duplicate
-  DB-->>S: Validation data
-  S->>DB: Persist request and idempotency result
-  DB-->>S: Created PENDING request
-  S->>A: Append request-created event
-  S-->>API: Request result
-  API-->>UI: Success response
-  UI-->>B: Display confirmation
-```
+[![Beneficiary submits a device request](docs/diagrams/sequence-device-request.png)](docs/diagrams/sequence-device-request.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/sequence-device-request.mmd)</sub>
+
 
 #### Organisation decision, handover and return
 
-```mermaid
-sequenceDiagram
-  autonumber
-  actor O as ORG_STAFF / ORG_ADMIN
-  participant UI as Organisation Dashboard
-  participant API as NestJS API
-  participant G as Auth and permission guards
-  participant S as Request and Loan Services
-  participant DB as PostgreSQL with RLS
-  participant A as Audit Log
-  O->>UI: Open pending requests
-  UI->>API: GET organisation requests
-  API->>G: Verify membership and permission
-  G-->>API: Active organisation context
-  API->>S: List tenant requests
-  S->>DB: Query requests within tenant
-  DB-->>S: Request records
-  S-->>API: Request list
-  API-->>UI: Request list
-  O->>UI: Approve or reject request
-  UI->>API: Decision command
-  API->>G: Verify decision permission
-  API->>S: Validate pending state and decide
-  S->>DB: Update request and create loan if approved
-  DB-->>S: Updated records
-  S->>A: Append decision event
-  S-->>API: Decision result
-  API-->>UI: Updated request or loan
-  opt Loan is scheduled
-    O->>UI: Record handover
-    UI->>API: Handover command
-    API->>S: Validate scheduled loan
-    S->>DB: Set ACTIVE and handover timestamp
-    S->>A: Append handover event
-    API-->>UI: Updated loan
-    O->>UI: Record return
-    UI->>API: Return command
-    API->>S: Validate active loan
-    S->>DB: Set RETURNED and return timestamp
-    S->>A: Append return event
-    API-->>UI: Updated loan
-  end
-```
+[![Organisation decision, handover and return](docs/diagrams/sequence-decision-handover-return.png)](docs/diagrams/sequence-decision-handover-return.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/sequence-decision-handover-return.mmd)</sub>
+
 
 #### Platform administrator verifies audit integrity
 
-```mermaid
-sequenceDiagram
-  autonumber
-  actor Admin
-  participant UI as Admin Dashboard
-  participant API as NestJS Admin API
-  participant G as Platform role guard
-  participant S as Audit Service
-  participant DB as PostgreSQL
-  Admin->>UI: Open audit logs
-  UI->>API: Request audit records
-  API->>G: Verify ADMIN role
-  G-->>API: Authorised
-  API->>S: Retrieve audit records
-  S->>DB: Read ordered chain records
-  DB-->>S: Audit records
-  S-->>API: Audit log page
-  API-->>UI: Audit records
-  Admin->>UI: Request chain verification
-  UI->>API: Verify audit chain
-  API->>G: Verify ADMIN role
-  G-->>API: Authorised
-  API->>S: Verify hashes and continuity
-  S->>DB: Read chain
-  DB-->>S: Chain data
-  S-->>API: Verification result
-  API-->>UI: Verification result
-```
+[![Platform administrator verifies audit integrity](docs/diagrams/sequence-audit-verification.png)](docs/diagrams/sequence-audit-verification.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/sequence-audit-verification.mmd)</sub>
+
 
 ### Workflow and lifecycle diagrams
 
@@ -480,98 +330,38 @@ The end-to-end flow and how requests, loans and devices change state.
 
 #### End-to-end assistive-device access
 
-```mermaid
-flowchart TD
-  Start([Start]) --> Auth[Register or sign in]
-  Auth --> Browse[Browse available devices]
-  Browse --> Details[View device details]
-  Details --> Consent{Required consent granted?}
-  Consent -- No --> Browse
-  Consent -- Yes --> Submit[Submit request with idempotency key]
-  Submit --> Valid{Request valid and device eligible?}
-  Valid -- No --> Details
-  Valid -- Yes --> Pending[Request: PENDING]
-  Pending --> Review[Organisation reviews request]
-  Review --> Decision{Decision}
-  Decision -- Reject --> Rejected[Request: REJECTED]
-  Rejected --> End([End])
-  Decision -- Approve --> Approved[Request: APPROVED]
-  Approved --> Loan[Create scheduled loan]
-  Loan --> Handover[Record handover]
-  Handover --> Active[Loan: ACTIVE]
-  Active --> Return[Record return]
-  Return --> Inspect[Inspect returned device]
-  Inspect --> Safe{Safe and reusable?}
-  Safe -- Yes --> Available[Device: AVAILABLE]
-  Safe -- No --> Unavailable[Keep unavailable or retire]
-  Available --> End
-  Unavailable --> End
-```
+[![End-to-end assistive-device access](docs/diagrams/workflow-end-to-end.png)](docs/diagrams/workflow-end-to-end.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/workflow-end-to-end.mmd)</sub>
+
 
 #### Request lifecycle
 
-```mermaid
-stateDiagram-v2
-  [*] --> PENDING: Beneficiary submits
-  PENDING --> APPROVED: Organisation approves
-  PENDING --> REJECTED: Organisation rejects
-  PENDING --> CANCELLED: Beneficiary cancels when eligible
-  PENDING --> EXPIRED: Request expires under applicable rules
-  APPROVED --> [*]: Loan lifecycle takes over
-  REJECTED --> [*]
-  CANCELLED --> [*]
-  EXPIRED --> [*]
-```
+[![Request lifecycle](docs/diagrams/lifecycle-request.png)](docs/diagrams/lifecycle-request.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/lifecycle-request.mmd)</sub>
+
 
 #### Loan lifecycle
 
-```mermaid
-stateDiagram-v2
-  [*] --> SCHEDULED: Approved request creates loan
-  SCHEDULED --> ACTIVE: Organisation records handover
-  SCHEDULED --> CANCELLED: Eligible cancellation
-  ACTIVE --> RETURNED: Organisation records return
-  ACTIVE --> ACTIVE: Remains active while overdue
-  RETURNED --> [*]
-  CANCELLED --> [*]
-```
+[![Loan lifecycle](docs/diagrams/lifecycle-loan.png)](docs/diagrams/lifecycle-loan.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/lifecycle-loan.mmd)</sub>
+
 
 #### Device lifecycle
 
-```mermaid
-stateDiagram-v2
-  [*] --> AVAILABLE: Device created and eligible
-  AVAILABLE --> RESERVED: Allocated in approved workflow
-  RESERVED --> ON_LOAN: Handover completed
-  RESERVED --> AVAILABLE: Reservation released where permitted
-  ON_LOAN --> PENDING_INSPECTION: Device returned
-  PENDING_INSPECTION --> AVAILABLE: Inspection confirms safe reuse
-  PENDING_INSPECTION --> IN_REPAIR: Inspection finds repair needed
-  PENDING_INSPECTION --> RETIRED: Unsafe or retired
-  IN_REPAIR --> AVAILABLE: Returned to service through authorised process
-  IN_REPAIR --> RETIRED: Retired
-  AVAILABLE --> RETIRED: Organisation retires device
-  RESERVED --> RETIRED: Eligible retirement
-```
+[![Device lifecycle](docs/diagrams/lifecycle-device.png)](docs/diagrams/lifecycle-device.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/lifecycle-device.mmd)</sub>
+
 
 #### Organisation membership and access
 
-```mermaid
-flowchart TD
-  U([Authenticated user]) --> M{Active membership?}
-  M -- No --> Invite[ORG_ADMIN creates invitation]
-  Invite --> Accept[Invitee accepts valid invitation]
-  Accept --> Member[Membership created or activated]
-  Member --> Role{Membership role}
-  M -- Yes --> Role
-  Role -- ORG_STAFF --> Staff[Operational permissions]
-  Role -- ORG_ADMIN --> Admin[Operational and member-admin permissions]
-  Staff --> Switch[Switch active organisation]
-  Admin --> Switch
-  Switch --> Check{Valid membership in selected tenant?}
-  Check -- Yes --> Context[Use selected organisation context]
-  Check -- No --> Deny[Reject organisation-scoped operation]
-```
+[![Organisation membership and access](docs/diagrams/workflow-membership-access.png)](docs/diagrams/workflow-membership-access.png)
+
+<sub>Click to enlarge · [Mermaid source](docs/diagrams/workflow-membership-access.mmd)</sub>
+
 
 ## Tests
 

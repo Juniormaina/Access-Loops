@@ -1,0 +1,41 @@
+sequenceDiagram
+  autonumber
+  actor O as ORG_STAFF / ORG_ADMIN
+  participant UI as Organisation Dashboard
+  participant API as NestJS API
+  participant G as Auth and permission guards
+  participant S as Request and Loan Services
+  participant DB as PostgreSQL with RLS
+  participant A as Audit Log
+  O->>UI: Open pending requests
+  UI->>API: GET organisation requests
+  API->>G: Verify membership and permission
+  G-->>API: Active organisation context
+  API->>S: List tenant requests
+  S->>DB: Query requests within tenant
+  DB-->>S: Request records
+  S-->>API: Request list
+  API-->>UI: Request list
+  O->>UI: Approve or reject request
+  UI->>API: Decision command
+  API->>G: Verify decision permission
+  API->>S: Validate pending state and decide
+  S->>DB: Update request and create loan if approved
+  DB-->>S: Updated records
+  S->>A: Append decision event
+  S-->>API: Decision result
+  API-->>UI: Updated request or loan
+  opt Loan is scheduled
+    O->>UI: Record handover
+    UI->>API: Handover command
+    API->>S: Validate scheduled loan
+    S->>DB: Set ACTIVE and handover timestamp
+    S->>A: Append handover event
+    API-->>UI: Updated loan
+    O->>UI: Record return
+    UI->>API: Return command
+    API->>S: Validate active loan
+    S->>DB: Set RETURNED and return timestamp
+    S->>A: Append return event
+    API-->>UI: Updated loan
+  end

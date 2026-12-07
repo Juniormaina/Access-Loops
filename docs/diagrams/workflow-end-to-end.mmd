@@ -1,0 +1,25 @@
+flowchart TD
+  Start([Start]) --> Auth[Register or sign in]
+  Auth --> Browse[Browse available devices]
+  Browse --> Details[View device details]
+  Details --> Consent{Required consent granted?}
+  Consent -- No --> Browse
+  Consent -- Yes --> Submit[Submit request with idempotency key]
+  Submit --> Valid{Request valid and device eligible?}
+  Valid -- No --> Details
+  Valid -- Yes --> Pending[Request: PENDING]
+  Pending --> Review[Organisation reviews request]
+  Review --> Decision{Decision}
+  Decision -- Reject --> Rejected[Request: REJECTED]
+  Rejected --> End([End])
+  Decision -- Approve --> Approved[Request: APPROVED]
+  Approved --> Loan[Create scheduled loan]
+  Loan --> Handover[Record handover]
+  Handover --> Active[Loan: ACTIVE]
+  Active --> Return[Record return]
+  Return --> Inspect[Inspect returned device]
+  Inspect --> Safe{Safe and reusable?}
+  Safe -- Yes --> Available[Device: AVAILABLE]
+  Safe -- No --> Unavailable[Keep unavailable or retire]
+  Available --> End
+  Unavailable --> End

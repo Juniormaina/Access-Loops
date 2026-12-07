@@ -1,0 +1,10 @@
+flowchart LR
+  B[Beneficiary browser] --> FE[React and Vite client]
+  O[Organisation browser] --> FE
+  A[Platform admin browser] --> FE
+  FE <-->|HTTP and JSON| API[NestJS REST API]
+  API --> AUTH[Authentication and permission guards]
+  API <--> DB[(PostgreSQL and Prisma)]
+  DB --> RLS[Row-Level Security]
+  API <--> REDIS[(Redis)]
+  API --> AUDIT[Append-only audit log]

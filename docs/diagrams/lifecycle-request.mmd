@@ -1,0 +1,10 @@
+stateDiagram-v2
+  [*] --> PENDING: Beneficiary submits
+  PENDING --> APPROVED: Organisation approves
+  PENDING --> REJECTED: Organisation rejects
+  PENDING --> CANCELLED: Beneficiary cancels when eligible
+  PENDING --> EXPIRED: Request expires under applicable rules
+  APPROVED --> [*]: Loan lifecycle takes over
+  REJECTED --> [*]
+  CANCELLED --> [*]
+  EXPIRED --> [*]
