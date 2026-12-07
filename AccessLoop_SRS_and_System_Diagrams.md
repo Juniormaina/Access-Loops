@@ -311,7 +311,7 @@ sequenceDiagram
   UI->>API: Decision command
   API->>G: Verify decision permission
   API->>S: Validate pending state and decide
-  S->>DB: Update request; create loan if approved
+  S->>DB: Update request and create loan if approved
   DB-->>S: Updated records
   S->>A: Append decision event
   S-->>API: Decision result
