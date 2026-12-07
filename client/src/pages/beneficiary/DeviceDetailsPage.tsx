@@ -1,5 +1,4 @@
 import {
-  Accessibility,
   ArrowLeft,
   CheckCircle2,
   Heart,
@@ -10,6 +9,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import AsyncState from "../../components/AsyncState";
 import BeneficiaryLayout from "../../components/BeneficiaryLayout";
+import DeviceIcon from "../../components/DeviceIcon";
 import {
   apiErrorMessage,
   createRequest,
@@ -135,7 +135,7 @@ export default function DeviceDetailsPage() {
               <div className="grid gap-7 lg:grid-cols-[1.2fr_0.8fr]">
                 <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
                   <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
-                    <Accessibility size={34} />
+                    <DeviceIcon categoryName={device.category.name} size={34} />
                   </div>
 
                   <p className="mt-7 text-xs font-bold uppercase tracking-wider text-blue-700">

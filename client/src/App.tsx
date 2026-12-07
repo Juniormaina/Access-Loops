@@ -4,6 +4,8 @@ import { AuthProvider } from "./context/AuthContext";
 import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
+import TermsPage from "./pages/legal/TermsPage";
+import PrivacyPage from "./pages/legal/PrivacyPage";
 import BeneficiaryDashboard from "./pages/beneficiary/BeneficiaryDashboard";
 import DeviceDetailsPage from "./pages/beneficiary/DeviceDetailsPage";
 import DeviceDirectoryPage from "./pages/beneficiary/DeviceDirectoryPage";
@@ -32,6 +34,8 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route
           path="/beneficiary/dashboard"
           element={

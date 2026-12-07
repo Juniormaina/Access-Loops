@@ -1,6 +1,7 @@
 import { useState } from "react";
+import LoopMark from "./LoopMark";
 import { Link } from "react-router-dom";
-import { Accessibility, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -20,7 +21,7 @@ function Navbar() {
           aria-label="AccessLoop home"
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-700 text-white">
-            <Accessibility size={24} aria-hidden="true" />
+            <LoopMark size={24} aria-hidden="true" />
           </span>
 
           <span className="text-xl font-bold tracking-tight text-slate-900">

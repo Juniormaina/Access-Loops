@@ -107,6 +107,13 @@ committed). PostgreSQL is exposed on `127.0.0.1:5433`; Redis on
    cd api && npm run db:seed:demo
    ```
 
+   The demo seed is safe to re-run. It creates three organisations (one still
+   awaiting verification), about 20 devices at every stage of the lending
+   lifecycle (available, reserved, on loan, overdue, awaiting inspection, in
+   repair), pending/approved/rejected requests, loans, inspections, consent
+   history and a verifiable audit trail, so every dashboard has data. Extra
+   demo beneficiaries: beneficiary2@ and beneficiary3@accessloop.local.
+
    Demo accounts and predictable demo credentials are for local
    development/testing only. The seed is disabled in production unless
    `ALLOW_DEMO_SEED=true`; never run it against a production database.
@@ -141,7 +148,7 @@ npm install
 npm run dev
 ```
 
-Demo users (password `AccessLoop123!`): admin@, orgadmin@, staff@, beneficiary@accessloop.local. Local development/testing only; do not use in production. Demo seed disabled in production unless `ALLOW_DEMO_SEED=true`.
+Demo users (password `AccessLoop123!`): admin@, orgadmin@, staff@, beneficiary@, beneficiary2@, beneficiary3@accessloop.local. Local development/testing only; do not use in production. Demo seed disabled in production unless `ALLOW_DEMO_SEED=true`.
 
 ## Tests
 
