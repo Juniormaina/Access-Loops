@@ -104,11 +104,15 @@ committed). PostgreSQL is exposed on `127.0.0.1:5433`; Redis on
 7. Run the demo seed only when intentionally needed for local development:
 
    ```bash
-   cd api && npm run db:seed:demo
+   cd api
+   node --env-file=.env prisma/seed-demo.mjs   # loads api/.env (Node 20.6+)
    ```
 
+   (`npm run db:seed:demo` does the same, but only if the variables are
+   already exported in your shell, because that script does not read `.env`.)
+
    The demo seed is safe to re-run. It creates three organisations (one still
-   awaiting verification), about 20 devices at every stage of the lending
+   awaiting verification), 16 devices at every stage of the lending
    lifecycle (available, reserved, on loan, overdue, awaiting inspection, in
    repair), pending/approved/rejected requests, loans, inspections, consent
    history and a verifiable audit trail, so every dashboard has data. Extra
@@ -149,6 +153,118 @@ npm run dev
 ```
 
 Demo users (password `AccessLoop123!`): admin@, orgadmin@, staff@, beneficiary@, beneficiary2@, beneficiary3@accessloop.local. Local development/testing only; do not use in production. Demo seed disabled in production unless `ALLOW_DEMO_SEED=true`.
+
+## Demo walkthrough
+
+This is the flow shown in the demo video. Follow it after
+[Setup](#setup) with the demo seed loaded (step 7). If the device catalogue
+says "0 available devices", the seed has not been run on the database the API
+is using.
+
+### Demo accounts
+
+All demo accounts use the password `AccessLoop123!`.
+
+| Role | Email | What you can do |
+| --- | --- | --- |
+| Beneficiary | `beneficiary@accessloop.local` | Browse devices, request one, track requests |
+| Beneficiary | `beneficiary2@` / `beneficiary3@accessloop.local` | Same, with a loan already in progress |
+| Organisation admin | `orgadmin@accessloop.local` | Decide requests, hand over and return loans, record inspections, manage members |
+| Organisation staff | `staff@accessloop.local` | Same as above, without member management |
+| Platform admin | `admin@accessloop.local` | Verify organisations, manage users, audit logs and chain verification |
+
+Open two browser windows (or one normal and one private window) so you can be
+the beneficiary and the organisation at the same time.
+
+### 1. Request a device (beneficiary)
+
+1. Open the landing page and read the **Terms of Service** and **Privacy
+   Notice** from the buttons in the "Your trust comes first" section. New
+   accounts must accept both on the sign-up form.
+2. Sign in as `beneficiary@accessloop.local`. The dashboard has two shortcuts:
+   find devices and track requests.
+3. Open **Browse devices**. Search by name, or filter by category and minimum
+   condition grade. Only available devices from verified organisations are
+   listed.
+4. Click a device (for example **Manual Wheelchair**) to see its condition and
+   the organisation that owns it.
+5. Choose a start and due date, optionally describe your need, and click
+   **Request this device**. This records your consent for health-data
+   processing and sends a unique key with the request, so a double click can
+   never create a duplicate.
+6. Open **My requests** to see the request as **Pending**.
+
+### 2. Decide the request (organisation)
+
+A beneficiary cannot approve their own request. Only the organisation that
+owns the device can.
+
+1. Sign in as `orgadmin@accessloop.local` (or `staff@accessloop.local`). The
+   dashboard shows inventory, requests waiting for a decision and active or
+   overdue loans.
+2. Open **Requests to decide**. Pending requests are listed with the device and
+   requested dates.
+3. On the request, write a short reason (operational, not clinical), choose
+   **Approve** or **Reject**, and click **Record decision**.
+4. Back in the beneficiary window, **My requests** now shows **Approved** (or
+   **Rejected**, with the reason).
+
+### 3. Hand over and return (organisation)
+
+1. After approval the device is **Reserved** and a loan is **Scheduled**. Open
+   **Loans** and click **Hand over** when the person collects the device. The
+   loan becomes **Active** and the device **On loan**. Loans past their due date
+   are flagged **Overdue**.
+2. When the device comes back, click **Return** on the loan. The device becomes
+   **Awaiting inspection**.
+3. Open **Inventory**, click **Details** on that device and fill in **Record
+   inspection**: condition grade, the checklist (structural integrity, wheels
+   and brakes, cleanliness, accessories), whether it was sanitised, and notes.
+   Click **Record inspection**. A passing device returns to **Available**; one
+   that needs work can be sent for repair.
+
+Device and loan lifecycle:
+
+| Step | Request | Loan | Device |
+| --- | --- | --- | --- |
+| Beneficiary requests | Pending | none | Available |
+| Organisation approves | Approved | Scheduled | Reserved |
+| Handover | Approved | Active | On loan |
+| Return | Approved | Returned | Awaiting inspection |
+| Inspection recorded | Approved | Returned | Available (or In repair) |
+| Organisation rejects | Rejected | none | Available |
+
+### 4. Audit and verify (platform admin)
+
+1. Sign in as `admin@accessloop.local`.
+2. **Organisations** lists every organisation. *Kampala Disability Aid* is
+   waiting for verification; verify or reject it.
+3. **Users** lists accounts, and you can suspend one.
+4. **Audit logs** shows every recorded action. Click **Verify Chain** and then
+   **Verify** to check the hash chain. A valid chain reports "Chain verified
+   successfully" with the number of entries checked, proving no record was
+   altered.
+
+### What the demo data contains
+
+- **Organisations:** Community Health Support (the organisation you manage with
+  the org accounts), Kigali Mobility Hospital, and Kampala Disability Aid
+  (pending verification).
+- **Devices:** 16 across mobility, hearing and visual support, including
+  available, reserved, on-loan, awaiting-inspection and in-repair examples.
+- **Requests and loans:** three pending requests to decide, two active loans
+  (one overdue), one scheduled loan, one returned loan awaiting inspection, and
+  one rejected request with a reason.
+
+### Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| "0 available devices" or empty dashboards | Run the demo seed against the same database the API uses (step 7 of Setup), then restart the API. |
+| `node --env-file` is not recognised | Use Node 20.6 or newer (`node -v`). |
+| The seed refuses to run | It is blocked in production. For a demo or staging database only, set `ALLOW_DEMO_SEED=true` and `NODE_ENV=production`. |
+| Seed cannot write to the database | Set `DIRECT_URL` in `api/.env` to the owner (`prisma`) connection, not the restricted `accessloop_app` one. |
+| A request does not appear in the queue | Requests are only shown to the organisation that owns the device. Sign in as that organisation. |
 
 ## Tests
 
