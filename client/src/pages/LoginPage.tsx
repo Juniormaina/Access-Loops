@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Loader2, LockKeyhole, Mail } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { apiErrorMessage } from "../lib/api";
-import { dashboardPathForUser } from "../lib/auth-routing";
+import { postLoginPath } from "../lib/auth-routing";
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -47,7 +47,7 @@ function LoginPage() {
     setIsSubmitting(true);
     try {
       const loggedInUser = await login(email.trim(), password);
-      navigate(redirectTo ?? dashboardPathForUser(loggedInUser), { replace: true });
+      navigate(postLoginPath(loggedInUser, redirectTo), { replace: true });
     } catch (cause) {
       setFormError(apiErrorMessage(cause));
     } finally {

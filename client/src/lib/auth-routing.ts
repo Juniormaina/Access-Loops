@@ -16,3 +16,19 @@ export function dashboardPathForUser(user: AuthUser | null): string {
 
   return "/beneficiary/dashboard";
 }
+
+/**
+ * Where to go after signing in. A page the user tried to open earlier is only
+ * honoured when it belongs to their own workspace (/org, /admin, /beneficiary);
+ * otherwise a stale link such as a beneficiary page would override their role.
+ */
+export function postLoginPath(user: AuthUser | null, from?: string | null): string {
+  const home = dashboardPathForUser(user);
+  if (!from) return home;
+  const area = (path: string) => path.split("/")[1];
+  const homeArea = area(home);
+  const sharesArea =
+    area(from) === homeArea ||
+    (homeArea === "beneficiary" && area(from) === "devices");
+  return sharesArea ? from : home;
+}
