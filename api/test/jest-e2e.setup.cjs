@@ -1,8 +1,16 @@
+// Load the API's local Redis credentials before setting test defaults. Jest's
+// setup file runs before Nest ConfigModule loads .env, so otherwise the hardcoded
+// unauthenticated localhost URL masks the configured REDIS_URL.
+require('dotenv').config({
+  path: require('node:path').resolve(__dirname, '../.env'),
+});
+
 process.env.NODE_ENV = 'test';
 process.env.PORT = '3000';
 process.env.DATABASE_URL =
   'postgresql://accessloop_app:placeholder@localhost:5432/accessloop_test';
-process.env.REDIS_URL = 'redis://localhost:6379';
+process.env.REDIS_URL =
+  process.env.E2E_REDIS_URL || process.env.REDIS_URL || 'redis://localhost:6379';
 process.env.CORS_ORIGINS = 'http://localhost:3000';
 process.env.TRUST_PROXY_HOPS = '0';
 process.env.BODY_LIMIT = '1048576';

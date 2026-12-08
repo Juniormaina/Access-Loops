@@ -35,10 +35,7 @@ export default function OrgRequestsPage() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<RequestStatus | "ALL">("ALL");
   const [decidingId, setDecidingId] = useState<string | null>(null);
-  const [decisionReason, setDecisionReason] = useState("");
-  const [decisionEvent, setDecisionEvent] = useState<"APPROVE" | "REJECT">(
-    "APPROVE",
-  );
+  const [decisionReasons, setDecisionReasons] = useState<Record<string, string>>({});
 
   const load = useCallback(async (nextCursor: string | null) => {
     const page = await listOrgRequests({
@@ -89,14 +86,19 @@ export default function OrgRequestsPage() {
     [requests],
   );
 
-  const handleDecide = async (id: string) => {
+  const handleDecide = async (id: string, decisionEvent: "APPROVE" | "REJECT") => {
+    const reason = decisionReasons[id]?.trim() ?? "";
+    if (decisionEvent === "REJECT" && !reason) {
+      setError("Provide a reason before rejecting a request.");
+      return;
+    }
     setDecidingId(id);
     setError(null);
     try {
       const result = await decideRequest(
         id,
         decisionEvent,
-        { reason: decisionReason.trim() },
+        { reason },
         newIdempotencyKey(),
       );
       setRequests((current) =>
@@ -105,7 +107,7 @@ export default function OrgRequestsPage() {
         ),
       );
       setDecidingId(null);
-      setDecisionReason("");
+      setDecisionReasons((current) => ({ ...current, [id]: "" }));
     } catch (cause) {
       setDecidingId(null);
       setError(apiErrorMessage(cause));
@@ -206,51 +208,41 @@ export default function OrgRequestsPage() {
                     </div>
                     {request.status === "PENDING" && (
                       <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                        <p className="mb-3 text-sm text-slate-700">
-                          Decision reason (operational, non-clinical)
-                        </p>
+                        <label htmlFor={`decision-reason-${request.id}`} className="mb-2 block text-sm text-slate-700">
+                          Decision reason (required to reject; operational, non-clinical)
+                        </label>
                         <textarea
-                          value={decisionReason}
+                          id={`decision-reason-${request.id}`}
+                          value={decisionReasons[request.id] ?? ""}
                           onChange={(event) =>
-                            setDecisionReason(event.target.value)
+                            setDecisionReasons((current) => ({
+                              ...current,
+                              [request.id]: event.target.value,
+                            }))
                           }
                           rows={2}
                           maxLength={500}
-                          placeholder="Why this request is approved or rejected"
+                          placeholder="Required when rejecting; optional when approving"
                           className="block w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                         />
-                        <div className="mt-3 flex gap-2">
-                          <label className="flex items-center gap-2 text-sm text-slate-600">
-                            <input
-                              type="radio"
-                              name={`decision-${request.id}`}
-                              value="APPROVE"
-                              checked={decisionEvent === "APPROVE"}
-                              onChange={() => setDecisionEvent("APPROVE")}
-                              className="appearance-none"
-                            />
-                            Approve
-                          </label>
-                          <label className="flex items-center gap-2 text-sm text-slate-600">
-                            <input
-                              type="radio"
-                              name={`decision-${request.id}`}
-                              value="REJECT"
-                              checked={decisionEvent === "REJECT"}
-                              onChange={() => setDecisionEvent("REJECT")}
-                              className="appearance-none"
-                            />
-                            Reject
-                          </label>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleDecide(request.id, "APPROVE")}
+                            disabled={decidingId === request.id}
+                            className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-60"
+                          >
+                            {decidingId === request.id ? "Deciding…" : "Approve request"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDecide(request.id, "REJECT")}
+                            disabled={decidingId === request.id || !(decisionReasons[request.id] ?? "").trim()}
+                            className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
+                          >
+                            {decidingId === request.id ? "Deciding…" : "Reject request"}
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => handleDecide(request.id)}
-                          disabled={decidingId === request.id}
-                          className="mt-3 inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
-                        >
-                          {decidingId === request.id ? "Deciding…" : "Record decision"}
-                        </button>
                       </div>
                     )}
                   </li>
