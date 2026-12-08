@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { homePathFor } from "../lib/roleHome";
 
 /** Gate that requires an authenticated session, redirecting to /login. */
 export default function ProtectedRoute({
@@ -36,13 +37,13 @@ export default function ProtectedRoute({
         (membership) => membership.organisationId === user?.activeOrganisationId,
       )?.role ?? null;
     if (!activeRole || !roles.includes(activeRole)) {
-      return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+      return <Navigate to={homePathFor(user)} replace />;
     }
   }
 
   if (platformRoles && platformRoles.length > 0) {
     if (!user?.platformRole || !platformRoles.includes(user.platformRole)) {
-      return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+      return <Navigate to={homePathFor(user)} replace />;
     }
   }
 
