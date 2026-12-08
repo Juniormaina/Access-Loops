@@ -2,6 +2,7 @@ import { Building2, ClipboardList, Truck, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import OrganisationLayout from "../../components/OrganisationLayout";
+import { useAuth } from "../../context/AuthContext";
 import {
   listOrgDevices,
   listOrgLoans,
@@ -27,6 +28,12 @@ export default function OrgDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const isOrgAdmin = user?.memberships?.some(
+    (membership) =>
+      membership.organisationId === user.activeOrganisationId &&
+      membership.role === "ORG_ADMIN",
+  ) ?? false;
 
   const stats: StatCard[] = [
     {
@@ -55,6 +62,14 @@ export default function OrgDashboardPage() {
       icon: Users,
       href: "/org/loans?overdue=true",
     },
+    ...(isOrgAdmin
+      ? [{
+          title: "Organisation members",
+          value: "Manage",
+          icon: Users,
+          href: "/org/members",
+        }]
+      : []),
   ];
 
   useEffect(() => {
@@ -147,7 +162,7 @@ export default function OrgDashboardPage() {
           <h2 className="mb-4 text-xl font-semibold text-slate-900">
             Quick actions
           </h2>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <a
               href="/org/inventory"
               onClick={handleOpen("/org/inventory")}
@@ -169,6 +184,15 @@ export default function OrgDashboardPage() {
             >
               Manage loans
             </a>
+            {isOrgAdmin && (
+              <a
+                href="/org/members"
+                onClick={handleOpen("/org/members")}
+                className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Manage members
+              </a>
+            )}
           </div>
         </section>
       </div>
