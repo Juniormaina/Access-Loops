@@ -23,7 +23,7 @@ interface AuthContextValue {
   user: AuthUser | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<AuthUser>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -39,6 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadUser = useCallback(async () => {
     const me = await fetchMe();
     setUser(me);
+    return me;
   }, []);
 
   useEffect(() => {
@@ -72,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (email: string, password: string) => {
       const result = await apiLogin(email, password);
       setAccessToken(result.accessToken);
-      await loadUser();
+      return loadUser();
     },
     [loadUser],
   );

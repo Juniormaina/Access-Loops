@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Loader2, LockKeyhole, Mail } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { apiErrorMessage } from "../lib/api";
+import { dashboardPathForUser } from "../lib/auth-routing";
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -19,8 +20,7 @@ function LoginPage() {
     password?: string;
   }>({});
 
-  const redirectTo =
-    (location.state as { from?: string } | null)?.from ?? "/beneficiary/dashboard";
+  const redirectTo = (location.state as { from?: string } | null)?.from;
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -46,8 +46,8 @@ function LoginPage() {
 
     setIsSubmitting(true);
     try {
-      await login(email.trim(), password);
-      navigate(redirectTo, { replace: true });
+      const loggedInUser = await login(email.trim(), password);
+      navigate(redirectTo ?? dashboardPathForUser(loggedInUser), { replace: true });
     } catch (cause) {
       setFormError(apiErrorMessage(cause));
     } finally {
