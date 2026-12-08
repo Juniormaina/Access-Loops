@@ -54,7 +54,7 @@ export default function AdminUsersPage() {
       const result = await listAdminUsers(Object.fromEntries(params));
       setData((prev) => (prev ? { ...result, items: [...prev.items, ...result.items] } : result));
     } catch (err) {
-      setError("Failed to load users");
+      setError(apiErrorMessage(err));
       console.error(err);
     } finally {
       setLoading(false);
