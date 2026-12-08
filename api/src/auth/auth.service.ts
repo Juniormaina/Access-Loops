@@ -201,10 +201,24 @@ export class AuthService {
           where: { userId: user.id },
           data: { failedLoginCount: 0, lockedUntil: null },
         });
+        // Organisation endpoints need an active organisation. Default to the
+        // member's first (oldest) organisation so staff/admin land in a working
+        // workspace without a manual switch.
+        const defaultMembership = await tx.organisationMember.findFirst({
+          where: { userId: user.id, organisation: { deletedAt: null } },
+          orderBy: { createdAt: 'asc' },
+          select: { organisationId: true },
+        });
+        const activeOrganisationId = defaultMembership?.organisationId ?? null;
         const familyId = randomUUID();
         const refreshToken = this.newRefreshToken(user.id, familyId);
         await tx.refreshToken.create({
-          data: this.refreshRow(user.id, familyId, refreshToken),
+          data: this.refreshRow(
+            user.id,
+            familyId,
+            refreshToken,
+            activeOrganisationId,
+          ),
         });
         await this.audit.record(tx, {
           actorUserId: user.id,
@@ -219,13 +233,18 @@ export class AuthService {
           user: { id: user.id, email: user.email, fullName: user.fullName },
           familyId,
           refreshToken,
+          activeOrganisationId,
         };
       },
       requestId,
     );
     if (!outcome.ok) throw this.genericLoginError();
     return {
-      ...(await this.response(outcome.user.id, null, outcome.familyId)),
+      ...(await this.response(
+        outcome.user.id,
+        outcome.activeOrganisationId,
+        outcome.familyId,
+      )),
       user: outcome.user,
       refreshToken: outcome.refreshToken,
     };
