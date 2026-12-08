@@ -88,8 +88,8 @@ export default function OrgRequestsPage() {
 
   const handleDecide = async (id: string, decisionEvent: "APPROVE" | "REJECT") => {
     const reason = decisionReasons[id]?.trim() ?? "";
-    if (decisionEvent === "REJECT" && !reason) {
-      setError("Provide a reason before rejecting a request.");
+    if (reason.length < 3) {
+      setError("Provide a reason with at least 3 characters before deciding a request.");
       return;
     }
     setDecidingId(id);
@@ -209,7 +209,7 @@ export default function OrgRequestsPage() {
                     {request.status === "PENDING" && (
                       <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
                         <label htmlFor={`decision-reason-${request.id}`} className="mb-2 block text-sm text-slate-700">
-                          Decision reason (required to reject; operational, non-clinical)
+                          Reason (required, at least 3 characters)
                         </label>
                         <textarea
                           id={`decision-reason-${request.id}`}
@@ -222,14 +222,14 @@ export default function OrgRequestsPage() {
                           }
                           rows={2}
                           maxLength={500}
-                          placeholder="Required when rejecting; optional when approving"
+                          placeholder="Enter a reason (at least 3 characters)"
                           className="block w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                         />
                         <div className="mt-3 flex flex-wrap gap-2">
                           <button
                             type="button"
                             onClick={() => handleDecide(request.id, "APPROVE")}
-                            disabled={decidingId === request.id}
+                            disabled={decidingId === request.id || (decisionReasons[request.id] ?? "").trim().length < 3}
                             className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-60"
                           >
                             {decidingId === request.id ? "Deciding…" : "Approve request"}
@@ -237,7 +237,7 @@ export default function OrgRequestsPage() {
                           <button
                             type="button"
                             onClick={() => handleDecide(request.id, "REJECT")}
-                            disabled={decidingId === request.id || !(decisionReasons[request.id] ?? "").trim()}
+                            disabled={decidingId === request.id || (decisionReasons[request.id] ?? "").trim().length < 3}
                             className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
                           >
                             {decidingId === request.id ? "Deciding…" : "Reject request"}
