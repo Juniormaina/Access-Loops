@@ -2,6 +2,8 @@ import { Route, Routes } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 import LandingPage from "./pages/LandingPage";
+import NotFoundPage from "./pages/NotFoundPage";
+import AdminLayout from "./components/AdminLayout";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import TermsPage from "./pages/legal/TermsPage";
@@ -130,7 +132,9 @@ function App() {
           path="/admin/dashboard"
           element={
             <ProtectedRoute platformRoles={adminRoles}>
-              <AdminDashboardPage />
+              <AdminLayout>
+                <AdminDashboardPage />
+              </AdminLayout>
             </ProtectedRoute>
           }
         />
@@ -138,7 +142,9 @@ function App() {
           path="/admin/audit-logs"
           element={
             <ProtectedRoute platformRoles={adminRoles}>
-              <AdminAuditLogsPage />
+              <AdminLayout>
+                <AdminAuditLogsPage />
+              </AdminLayout>
             </ProtectedRoute>
           }
         />
@@ -146,7 +152,9 @@ function App() {
           path="/admin/users"
           element={
             <ProtectedRoute platformRoles={adminRoles}>
-              <AdminUsersPage />
+              <AdminLayout>
+                <AdminUsersPage />
+              </AdminLayout>
             </ProtectedRoute>
           }
         />
@@ -154,11 +162,13 @@ function App() {
           path="/admin/organisations"
           element={
             <ProtectedRoute platformRoles={adminRoles}>
-              <AdminOrganisationsPage />
+              <AdminLayout>
+                <AdminOrganisationsPage />
+              </AdminLayout>
             </ProtectedRoute>
           }
         />
-        <Route path="*" element={<LandingPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </AuthProvider>
   );

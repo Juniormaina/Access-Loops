@@ -7,6 +7,14 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
+// Full class names so Tailwind can see them (it cannot detect `bg-${color}-100`).
+const TONES = {
+  blue: "bg-blue-100 text-blue-600 group-hover:bg-blue-200",
+  green: "bg-green-100 text-green-600 group-hover:bg-green-200",
+  purple: "bg-purple-100 text-purple-600 group-hover:bg-purple-200",
+  red: "bg-red-100 text-red-600 group-hover:bg-red-200",
+} as const;
+
 const stats = [
   { label: "Audit Logs", icon: Activity, path: "/admin/audit-logs", color: "blue" },
   { label: "Users", icon: Users, path: "/admin/users", color: "green" },
@@ -34,7 +42,7 @@ export default function AdminDashboardPage() {
             className="group flex flex-col items-start gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:border-slate-300 transition"
           >
             <div
-              className={`flex h-12 w-12 items-center justify-center rounded-xl bg-${color}-100 text-${color}-600 group-hover:bg-${color}-200 transition`}
+              className={`flex h-12 w-12 items-center justify-center rounded-xl transition ${TONES[color]}`}
             >
               <Icon size={24} />
             </div>
