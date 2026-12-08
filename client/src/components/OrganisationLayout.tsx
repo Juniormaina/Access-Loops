@@ -5,7 +5,6 @@ import {
   LogOut,
   Menu,
   Search,
-  Settings,
   Truck,
   UserRound,
   X,
@@ -32,7 +31,6 @@ const navigation: OrgNavigationItem[] = [
   { label: "Requests to decide", path: "/org/requests", icon: ClipboardList, roles: ["ORG_ADMIN", "ORG_STAFF"] },
   { label: "Loans", path: "/org/loans", icon: Truck, roles: ["ORG_ADMIN", "ORG_STAFF"] },
   { label: "Members", path: "/org/members", icon: UserRound, roles: ["ORG_ADMIN"] },
-  { label: "Organisation", path: "/org/settings", icon: Settings, roles: ["ORG_ADMIN", "ORG_STAFF"] },
 ];
 
 /** Sidebar shell shared by every organisation workspace page. */
